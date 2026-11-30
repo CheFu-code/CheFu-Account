@@ -6,6 +6,7 @@ import {
     currentRuntimePolicy,
 } from "./redirect-policy";
 import { authMutationFetch, shareAuthRead } from "./auth-reads";
+import { executeRecaptcha } from "./recaptcha";
 
 export type { ChefuAppId };
 
@@ -126,7 +127,7 @@ export async function loginWithPassword(
             [CHEFU_APP_HEADER]: appId,
         },
         credentials: "include",
-        body: JSON.stringify({ email, password, trustDevice }),
+        body: JSON.stringify({ email, password, trustDevice, recaptchaToken: await executeRecaptcha("login") }),
     });
     const result = (await response.json().catch(() => ({}))) as {
         error?: string;
@@ -209,7 +210,7 @@ export async function sendEmailVerificationCode(
         headers: {
             "Content-Type": "application/json",
         },
-        body: JSON.stringify({ email, userName, appId }),
+        body: JSON.stringify({ email, userName, appId, recaptchaToken: await executeRecaptcha("register") }),
     });
     if (!response.ok) throw new Error(await readApiError(response));
     const result = (await response.json()) as {
@@ -233,7 +234,7 @@ export async function requestPasswordResetEmail(
             "Content-Type": "application/json",
             [CHEFU_APP_HEADER]: appId,
         },
-        body: JSON.stringify({ email, appId, returnTo }),
+        body: JSON.stringify({ email, appId, returnTo, recaptchaToken: await executeRecaptcha("forgot_password") }),
     });
     if (response.ok) return;
 
@@ -257,7 +258,7 @@ export async function verifyEmailVerificationCode(
             [CHEFU_APP_HEADER]: appId,
         },
         credentials: "include",
-        body: JSON.stringify({ email, code, password, displayName }),
+        body: JSON.stringify({ email, code, password, displayName, recaptchaToken: await executeRecaptcha("register") }),
     });
     if (!response.ok) {
         const data = (await response.json().catch(() => ({}))) as {

@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
+import type { ChefuAppId } from "../../../lib/chefu-account";
 
-export type AppId = "quantum";
+export type AppId = ChefuAppId;
 
 export type AccountUser = {
     uid: string;

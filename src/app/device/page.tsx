@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { authMutationFetch } from "../../lib/auth-reads";
+import { executeRecaptcha } from "../../lib/recaptcha";
 
 function DeviceAuthContent() {
     const searchParams = useSearchParams();
@@ -58,7 +59,7 @@ function DeviceAuthContent() {
                               mfaEnrollmentId,
                               verificationCode: mfaCode,
                           }
-                        : { password }),
+                        : { password, recaptchaToken: await executeRecaptcha("login") }),
                 }),
                 },
             );

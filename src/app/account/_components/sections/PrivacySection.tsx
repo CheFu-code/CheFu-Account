@@ -6,18 +6,31 @@ import { toast } from "sonner";
 import { connectedApps } from "../account-data";
 import { SaveButton, SectionCard, ToggleRow } from "../AccountControls";
 import type { AccountSettingsFormProps } from "../account-form-types";
-import { revokeChefuConnectedApp } from "../../../../lib/chefu-account";
+import {
+    chefuAppLabel,
+    revokeChefuConnectedApp,
+} from "../../../../lib/chefu-account";
 
 export function PrivacySection({ account, isSaving, onPrivacyChange, privacy, onConnectedAppRevoked }: AccountSettingsFormProps) {
     const [revokingAppId, setRevokingAppId] = useState<string | null>(null);
     const [revokedAppIds, setRevokedAppIds] = useState<string[]>([]);
-    const enabledApps = useMemo(
+    const profileApps = useMemo(
         () =>
-            connectedApps.filter(
-                (app) =>
-                    account.profile.apps[app.id]?.enabled === true &&
-                    !revokedAppIds.includes(app.id),
-            ),
+            Object.entries(account.profile.apps)
+                .map(([id, app]) => {
+                    const details = connectedApps.find((app) => app.id === id);
+                    return {
+                        id,
+                        name: details?.name ?? chefuAppLabel(id),
+                        description:
+                            details?.description ??
+                            "This app has access to your account.",
+                        enabled:
+                            app?.enabled !== false &&
+                            !revokedAppIds.includes(id),
+                    };
+                })
+                .sort((left, right) => left.name.localeCompare(right.name)),
         [account.profile.apps, revokedAppIds],
     );
 
@@ -76,9 +89,9 @@ export function PrivacySection({ account, isSaving, onPrivacyChange, privacy, on
                         </p>
                     </div>
                 </div>
-                {enabledApps.length ? (
+                {profileApps.length ? (
                     <div className="divide-y divide-[#e5e7eb] rounded border border-[#e5e7eb]">
-                        {enabledApps.map((app) => (
+                        {profileApps.map((app) => (
                             <div
                                 key={app.id}
                                 className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
@@ -87,17 +100,23 @@ export function PrivacySection({ account, isSaving, onPrivacyChange, privacy, on
                                     <p className="font-semibold text-[#111827]">{app.name}</p>
                                     <p className="mt-1 text-xs text-[#6b7280]">{app.description}</p>
                                 </div>
-                                <button
-                                    type="button"
-                                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded border border-[#d1d5db] px-3 py-2 text-xs font-semibold text-[#374151] hover:border-red-300 hover:bg-red-50 hover:text-red-700"
-                                    disabled={revokingAppId === app.id}
-                                    onClick={() => void revokeApp(app.id)}
-                                >
-                                    {revokingAppId === app.id ? (
-                                        <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
-                                    ) : null}
-                                    {revokingAppId === app.id ? "Revoking..." : "Revoke access"}
-                                </button>
+                                {app.enabled ? (
+                                    <button
+                                        type="button"
+                                        className="inline-flex shrink-0 items-center justify-center gap-2 rounded border border-[#d1d5db] px-3 py-2 text-xs font-semibold text-[#374151] hover:border-red-300 hover:bg-red-50 hover:text-red-700"
+                                        disabled={revokingAppId === app.id}
+                                        onClick={() => void revokeApp(app.id)}
+                                    >
+                                        {revokingAppId === app.id ? (
+                                            <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                                        ) : null}
+                                        {revokingAppId === app.id ? "Revoking..." : "Revoke access"}
+                                    </button>
+                                ) : (
+                                    <span className="shrink-0 rounded-full border border-[var(--border)] px-3 py-2 text-xs font-semibold text-[var(--fg-muted)]">
+                                        Access revoked
+                                    </span>
+                                )}
                             </div>
                         ))}
                     </div>

@@ -14,7 +14,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings=0",
     "lint:fix": "eslint . --fix",
-    "check": "npm run typecheck && npm run lint"
+    "check": "npm run typecheck && npm run lint",
+    "test:recaptcha": "node --test tests/recaptcha.test.mjs"
   },
   "dependencies": {
     "@simplewebauthn/browser": "^13.3.0",

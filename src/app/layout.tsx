@@ -1,4 +1,5 @@
 import { Analytics } from "@vercel/analytics/next";
+import { RecaptchaScript } from "./_components/RecaptchaScript";
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import type { ReactNode } from "react";
@@ -105,6 +106,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                     <RegisteredAppGate policy={policy}>{children}</RegisteredAppGate>
                 </QueryProvider>
                 <Analytics />
+                <RecaptchaScript nonce={nonce} />
                 <ToasterProvider />
             </body>
         </html>

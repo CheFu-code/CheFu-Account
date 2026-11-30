@@ -169,6 +169,7 @@ test("saved account removal uses a credentialed mutation for only the requested 
 test("current account sign-out uses the non-global session endpoint", async () => {
     const requests = [];
     const api = load("lib/chefu-account.ts", {
+        "./recaptcha": {},
         "./redirect-policy": {},
         "./auth-reads": {
             authMutationFetch: async (...args) => {

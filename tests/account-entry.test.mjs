@@ -108,7 +108,7 @@ test("the chooser and sign-in form both expose Create account with the complete 
 test("account checks share only concurrent reads and time out rather than trapping a new user", async () => {
     const reads = load("lib/auth-reads.ts", {}, { AbortController });
     let release, calls = 0, timeout;
-    const api = load("lib/chefu-account.ts", { "./redirect-policy": {}, "./auth-reads": reads }, {
+    const api = load("lib/chefu-account.ts", { "./redirect-policy": {}, "./auth-reads": reads, "./recaptcha": {} }, {
         process: { env: {} }, AbortController,
         setTimeout: callback => { timeout = callback; return 1; }, clearTimeout() {},
         fetch: (_url, init) => {
