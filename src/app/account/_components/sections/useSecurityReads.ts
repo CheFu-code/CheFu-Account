@@ -7,6 +7,9 @@ import type { SecuritySummary } from "./mfa-security-utils";
 export type TrustedDevice = {
     id: string;
     deviceName: string;
+    browserName: string;
+    operatingSystem: string;
+    deviceType: string;
     createdAt: number;
     lastSeenAt: number;
     expiresAt: number;

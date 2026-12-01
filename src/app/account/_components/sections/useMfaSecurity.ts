@@ -1,4 +1,5 @@
 "use client";
+import { useTrustedDeviceRevocation } from "./useTrustedDeviceRevocation";
 
 import QRCode from "qrcode";
 import { useSecurityReads } from "./useSecurityReads";
@@ -24,7 +25,7 @@ type UseMfaSecurityOptions = {
 
 export function useMfaSecurity({ account, appId }: UseMfaSecurityOptions) {
     const { summary, setSummary, trustedDevices, isLoadingTrustedDevices, isLoading, isReady, loadSecuritySummary, loadTrustedDevices } = useSecurityReads(appId, account.user.uid);
-    const [revokingTrustedDevice, setRevokingTrustedDevice] = useState(false);
+
     const [codes, setCodes] = useState<string[]>([]);
     const [isGeneratingCodes, setIsGeneratingCodes] = useState(false);
     const [isSendingVerification, setIsSendingVerification] = useState(false);
@@ -63,40 +64,7 @@ export function useMfaSecurity({ account, appId }: UseMfaSecurityOptions) {
         await requestReauthentication("revoke-trusted-devices", deviceId);
     }
 
-    async function performTrustedDeviceRevocation(token: string) {
-        setRevokingTrustedDevice(true);
-        try {
-            const response = await authMutationFetch(apiUrl("/auth/trusted-devices"), {
-                method: "DELETE",
-                credentials: "include",
-                headers: {
-                    "Content-Type": "application/json",
-                    "x-chefu-app": appId,
-                },
-                body: JSON.stringify({
-                    reauthToken: token,
-                    ...(pendingTrustedDeviceId
-                        ? { deviceId: pendingTrustedDeviceId }
-                        : { all: true }),
-                }),
-            });
-            const data = (await response.json().catch(() => null)) as ApiError | null;
-            if (!response.ok) {
-                throw new Error(formatApiError(data, "Could not revoke device trust."));
-            }
-            toast.success(
-                pendingTrustedDeviceId ? "Device trust revoked." : "All device trust revoked.",
-            );
-            await loadTrustedDevices();
-        } catch (error) {
-            toast.error("Unable to revoke device trust.", {
-                description: error instanceof Error ? error.message : "Please try again.",
-            });
-        } finally {
-            setRevokingTrustedDevice(false);
-        }
-    }
-
+    const { revokingTrustedDevice, performTrustedDeviceRevocation } = useTrustedDeviceRevocation(appId, pendingTrustedDeviceId, loadTrustedDevices);
 
     async function requestReauthentication(
         action: PendingMfaAction,
