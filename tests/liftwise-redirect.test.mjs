@@ -64,15 +64,21 @@ test("LiftWise mobile and deployed web PKCE flows are accepted", () => {
   assert.equal(validateAuthRedirectParams(params("liftwise-web", "https://liftwise.chefu.co.za/sso-callback")), null);
 });
 
-test("Cloudence mobile accepts only its exact S256 PKCE callback", () => {
-  const mobile = params("cloudence-mobile", "cloudence://sso-callback");
-  mobile.set("app", "cloudence");
-  assert.equal(validateAuthRedirectParams(mobile), null);
+test("Cloudence mobile accepts only its exact S256 PKCE callbacks", () => {
+  for (const redirect of [
+    "cloudence://sso-callback",
+    "https://myaccount.chefu.co.za/sso-callback",
+  ]) {
+    const mobile = params("cloudence-mobile", redirect);
+    mobile.set("app", "cloudence");
+    assert.equal(validateAuthRedirectParams(mobile), null);
+  }
 
   for (const [client, redirect] of [
     ["cloudence-web", "cloudence://sso-callback"],
     ["cloudence-mobile", "cloudenceandroid://sso-callback"],
     ["cloudence-mobile", "https://cloudence.chefu.co.za/auth/callback"],
+    ["cloudence-mobile", "https://myaccount.chefu.co.za/other"],
   ]) {
     const invalid = params(client, redirect);
     invalid.set("app", "cloudence");

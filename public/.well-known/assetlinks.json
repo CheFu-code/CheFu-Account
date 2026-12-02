@@ -13,5 +13,17 @@
           "7B:D3:E9:FD:70:ED:60:F3:D6:8F:47:12:70:28:F4:3D:BF:55:42:25:C6:F4:2A:10:4D:18:0D:80:48:FB:7D:17"
         ]
       }
+    },
+    {
+      "relation": [
+        "delegate_permission/common.handle_all_urls"
+      ],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "za.co.chefu.cloudence",
+        "sha256_cert_fingerprints": [
+          "32:CC:B6:4C:2E:3C:F0:A8:93:68:6C:0E:3E:6B:E8:41:ED:94:6F:74:5B:F4:A9:56:C4:2A:40:E9:66:2D:F3:5A"
+        ]
+      }
     }
   ]

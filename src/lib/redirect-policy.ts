@@ -152,7 +152,10 @@ const OAUTH_CLIENT_RETURN_TO_POLICY: Record<string, OauthClientRedirectPolicy> =
     },
     "cloudence-mobile": {
         appId: "cloudence",
-        redirectUris: ["cloudence://sso-callback"],
+        redirectUris: [
+            "cloudence://sso-callback",
+            "https://myaccount.chefu.co.za/sso-callback",
+        ],
     },
     "liftwise-web": {
         appId: "liftwise",
