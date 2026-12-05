@@ -15,7 +15,8 @@
     "lint": "eslint . --max-warnings=0",
     "lint:fix": "eslint . --fix",
     "check": "npm run typecheck && npm run lint",
-    "test:recaptcha": "node --test tests/recaptcha.test.mjs"
+    "test:recaptcha": "node --test tests/recaptcha.test.mjs",
+    "test:registration-metadata": "node --test tests/registration-metadata.test.mjs"
   },
   "dependencies": {
     "@simplewebauthn/browser": "^13.3.0",

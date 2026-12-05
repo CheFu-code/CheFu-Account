@@ -7,6 +7,7 @@ import {
 } from "./redirect-policy";
 import { authMutationFetch, shareAuthRead } from "./auth-reads";
 import { executeRecaptcha } from "./recaptcha";
+import { collectRegistrationMetadata } from "./registration-metadata";
 
 export type { ChefuAppId };
 
@@ -250,6 +251,7 @@ export async function verifyEmailVerificationCode(
     password: string,
     displayName: string,
     appId: ChefuAppId,
+    returnTo?: string,
 ) {
     const response = await authMutationFetch(apiUrl("/auth/email-verification/verify"), {
         method: "POST",
@@ -258,7 +260,7 @@ export async function verifyEmailVerificationCode(
             [CHEFU_APP_HEADER]: appId,
         },
         credentials: "include",
-        body: JSON.stringify({ email, code, password, displayName, recaptchaToken: await executeRecaptcha("register") }),
+        body: JSON.stringify({ email, code, password, displayName, returnTo, metadata: collectRegistrationMetadata(), recaptchaToken: await executeRecaptcha("register") }),
     });
     if (!response.ok) {
         const data = (await response.json().catch(() => ({}))) as {

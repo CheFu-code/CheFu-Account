@@ -147,6 +147,7 @@ export function RegisterClient() {
                             password,
                             `${firstName.trim()} ${lastName.trim()}`,
                             appId,
+                            fromPath,
                         );
                         toast.success(`Account created for ${appName}.`);
                         setVerificationOpen(false);

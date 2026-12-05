@@ -24,6 +24,7 @@ function load(file, dependencies, globals = {}) {
         module: testModule,
         exports: testModule.exports,
         require: (name) => {
+            if (name === './registration-metadata') return {};
             assert.ok(name in dependencies, name);
             return dependencies[name];
         },

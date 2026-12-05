@@ -11,7 +11,10 @@ function load(file, dependencies = {}, globals = {}) {
     }).outputText;
     vm.runInNewContext(code, { module: loaded, exports: loaded.exports, setTimeout, clearTimeout,
         process: { env: { NEXT_PUBLIC_RECAPTCHA_SITE_KEY: 'public-key' } },
-        require: name => { assert.ok(name in dependencies, name); return dependencies[name]; }, ...globals });
+        require: name => {
+            if (name === './registration-metadata') return { collectRegistrationMetadata: () => ({ registrationSource: 'web', deviceType: 'mobile' }) };
+            assert.ok(name in dependencies, name); return dependencies[name];
+        }, ...globals });
     return loaded.exports;
 }
 
@@ -77,13 +80,16 @@ test('login, registration send/resend/verify and reset requests carry fresh acti
     await api.loginWithPassword('alice@example.test', 'password', 'root', true);
     await api.sendEmailVerificationCode('alice@example.test', 'Alice', 'root');
     await api.sendEmailVerificationCode('alice@example.test', 'Alice', 'root');
-    await api.verifyEmailVerificationCode('alice@example.test', '123456', 'password', 'Alice', 'root');
+    await api.verifyEmailVerificationCode('alice@example.test', '123456', 'password', 'Alice', 'root', 'https://chefu.co.za');
     await api.requestPasswordResetEmail('alice@example.test', 'root', '/account');
     assert.deepEqual(actions, ['login', 'register', 'register', 'register', 'forgot_password']);
     requests.forEach((request, index) => assert.equal(request.body.recaptchaToken, `token-${index + 1}`));
     assert.equal(requests[0].credentials, 'include');
     assert.equal(requests[0].body.trustDevice, true);
     assert.equal(requests[3].body.code, '123456');
+    assert.equal(requests[3].body.returnTo, 'https://chefu.co.za');
+    assert.deepEqual(requests[3].body.metadata, { registrationSource: 'web', deviceType: 'mobile' });
+    assert.equal(requests[0].body.metadata, undefined, 'sign-in must not replace registration context');
 });
 
 test('frontend verification errors prevent API calls and backend errors reach the form', async () => {

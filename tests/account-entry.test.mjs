@@ -12,6 +12,7 @@ function load(file, dependencies, globals = {}) {
         compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX },
     }).outputText;
     vm.runInNewContext(code, { module: loaded, exports: loaded.exports, require: name => {
+        if (name === './registration-metadata') return {};
         assert.ok(name in dependencies, name); return dependencies[name];
     }, ...globals });
     return loaded.exports;
