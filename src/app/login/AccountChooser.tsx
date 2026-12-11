@@ -141,6 +141,15 @@ export function AccountChooser({
                         {error}
                     </p>
                 ) : null}
+                {pendingAction && (
+                    <p role="status" aria-live="polite" className="account-auth-muted mt-4 text-sm">
+                        {pendingAction.kind === "remove"
+                            ? "Removing saved accountâ€¦"
+                            : pendingAction.phase === "continuing"
+                                ? `Continuing to ${destination}â€¦`
+                                : "Signing you inâ€¦"}
+                    </p>
+                )}
                 {notice && (
                     <p
                         role="status"
