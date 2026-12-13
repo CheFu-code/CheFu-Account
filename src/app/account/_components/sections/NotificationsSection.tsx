@@ -94,12 +94,13 @@ export function NotificationsSection({ appId, emailPreferences, onEmailPreferenc
                                     role="switch"
                                     aria-label={item.label}
                                     aria-checked={item.key === "security" || emailPreferences[item.key]}
+                                    aria-busy={saving === item.key}
                                     disabled={item.key === "security" || saving !== null}
                                     title={item.key === "security" ? "Security alerts are always on and cannot be disabled." : undefined}
                                     className={styles.preference}
                                     onClick={() => void updatePreference(item.key)}
                                 >
-                                    {item.key === "security" ? "Always on" : saving === item.key ? "Saving…" : emailPreferences[item.key] ? "Enabled" : "Disabled"}
+                                    <span aria-hidden="true" />
                                 </button>
                             </div>
                         ))}
