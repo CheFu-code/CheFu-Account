@@ -1,23 +1,14 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import type { AccountResponse, EmailPreferences } from "./account-types";
+import type { AccountResponse } from "./account-types";
 import type { ChefuAppId } from "../../../lib/chefu-account";
 import { readAccountData } from "../../../lib/account-data-api";
 import {
     FieldRow,
     AccountPanel,
     SectionHeader,
-    AccountToggle,
 } from "./AccountPrimitives";
-
-type Props = {
-    account: AccountResponse;
-    emailPreferences: EmailPreferences;
-    onEmailPreferencesChange: (
-        value: (current: EmailPreferences) => EmailPreferences,
-    ) => void;
-};
 
 export function ContactSection({ account }: { account: AccountResponse }) {
     return (
@@ -42,48 +33,6 @@ export function ContactSection({ account }: { account: AccountResponse }) {
 }
 
 
-
-export function NotificationsSection({
-    emailPreferences,
-    onEmailPreferencesChange,
-}: Props) {
-    const preferences = [
-        ["Security alerts", "security"],
-        ["Account activity", "activity"],
-        ["Product updates", "general"],
-        ["Marketing communications", "marketing"],
-    ] as const;
-    return (
-        <div>
-            <SectionHeader
-                title="Notifications"
-                description="Choose which account and product communications you receive."
-            />
-            <AccountPanel>
-                {preferences.map(([label, key]) => (
-                    <div className="account-setting-row" key={key}>
-                        <div>
-                            <p className="font-medium">{label}</p>
-                            <p className="account-helper">
-                                Email notifications for {label.toLowerCase()}.
-                            </p>
-                        </div>
-                        <AccountToggle
-                            label=""
-                            checked={emailPreferences[key]}
-                            onChange={(checked) =>
-                                onEmailPreferencesChange((current) => ({
-                                    ...current,
-                                    [key]: checked,
-                                }))
-                            }
-                        />
-                    </div>
-                ))}
-            </AccountPanel>
-        </div>
-    );
-}
 
 type SecurityActivity = {
     eventId: string;

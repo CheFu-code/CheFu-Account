@@ -17,6 +17,9 @@ export type EmailPreferences = {
     activity: boolean;
     general: boolean;
     marketing: boolean;
+    promotions: boolean;
+    companyNews: boolean;
+    newsletters: boolean;
     security: boolean;
 };
 

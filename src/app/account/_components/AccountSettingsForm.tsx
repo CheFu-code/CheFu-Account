@@ -3,8 +3,8 @@
 import {
     ActivitySection,
     ContactSection,
-    NotificationsSection,
 } from "./AdditionalSections";
+import { NotificationsSection } from "./sections/NotificationsSection";
 import type { AccountSettingsFormProps } from "./account-form-types";
 import { PersonalInfoSection } from "./sections/PersonalInfoSection";
 import { PrivacySection } from "./sections/PrivacySection";
@@ -23,6 +23,7 @@ export function AccountSettingsForm(props: AccountSettingsFormProps) {
             {props.activeSection === "notifications" ? (
                 <NotificationsSection
                     account={props.account}
+                    appId={props.appId}
                     emailPreferences={props.emailPreferences}
                     onEmailPreferencesChange={props.onEmailPreferencesChange}
                 />

@@ -11,7 +11,7 @@ function load(file, dependencies = {}) {
     const code = ts.transpileModule(fs.readFileSync(new URL(`../src/${file}`, import.meta.url), "utf8"), {
         compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX },
     }).outputText;
-    vm.runInNewContext(code, { module: loaded, exports: loaded.exports, URL, Error, require: name => {
+    vm.runInNewContext(code, { module: loaded, exports: loaded.exports, URL, Error, process: { env: { NODE_ENV: "test" } }, require: name => {
         assert.ok(name in dependencies, name); return dependencies[name];
     } });
     return loaded.exports;
@@ -153,6 +153,7 @@ test("personal information has independent forms rather than nesting field forms
     const PersonalInfoSection = () => null;
     const { AccountSettingsForm } = load("app/account/_components/AccountSettingsForm.tsx", {
         "react/jsx-runtime": jsx, "./AdditionalSections": {}, "./sections/DeveloperSection": {},
+        "./sections/NotificationsSection": {},
         "./sections/PersonalInfoSection": { PersonalInfoSection }, "./sections/PrivacySection": {}, "./sections/SecuritySection": {},
     });
     assert.equal(AccountSettingsForm({ activeSection: "personal-info", account }).type, PersonalInfoSection);
@@ -164,4 +165,42 @@ test("phone number is an editable contact field with no verification dialog", ()
     const draft = { ...original, phone: "083 123 4567" };
     assert.ok(fields.personalFields.some(field => field.id === "phone"));
     assert.equal(fields.personalInfoChanges("phone", draft, original).phone, "083 123 4567");
+});
+
+test("notification controls save one preference and keep the previous value after failure", async () => {
+    const harness = hooks();
+    const requests = [];
+    let succeeds = true;
+    let preferences = { security: false, activity: false, general: false, promotions: false, companyNews: false, newsletters: false };
+    const { NotificationsSection } = load("app/account/_components/sections/NotificationsSection.tsx", {
+        react: harness.react,
+        "react/jsx-runtime": jsx,
+        "../../../../lib/auth-reads": { authMutationFetch: async (_url, options) => {
+            requests.push(JSON.parse(options.body));
+            return { ok: succeeds, json: async () => succeeds ? { preferences: { ...preferences, ...JSON.parse(options.body) } } : { message: "Save failed" } };
+        } },
+        "../../../../lib/chefu-account": { apiUrl: path => path },
+        "../AccountPrimitives": { AccountPanel: "section", SectionHeader: "header" },
+        "./notifications.module.css": { default: {} },
+    });
+    const render = () => harness.render(() => NotificationsSection({
+        appId: "root", emailPreferences: preferences,
+        onEmailPreferencesChange: update => { preferences = update(preferences); },
+    }));
+    const control = label => elements(render()).find(node => node.props?.["aria-label"] === label && node.props?.role === "switch");
+    assert.equal(elements(render()).filter(node => node.props?.role === "switch").length, 6);
+    assert.equal(control("Security alerts").props["aria-checked"], true);
+    assert.equal(control("Security alerts").props.disabled, true);
+    await control("Security alerts").props.onClick();
+    assert.equal(requests.length, 0);
+    await control("Promotions & Offers").props.onClick();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(requests, [{ promotions: true }]);
+    assert.equal(preferences.promotions, true);
+    assert.equal(preferences.companyNews, false);
+    succeeds = false;
+    await control("Company News").props.onClick();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(preferences.companyNews, false);
+    assert.equal(elements(render()).find(node => node.props?.role === "status").props.children, "Save failed");
 });

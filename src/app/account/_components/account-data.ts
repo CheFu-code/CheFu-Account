@@ -18,6 +18,9 @@ export const defaultEmailPreferences: EmailPreferences = {
     activity: false,
     general: false,
     marketing: false,
+    promotions: false,
+    companyNews: false,
+    newsletters: false,
     security: true,
 };
 
