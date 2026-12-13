@@ -122,6 +122,7 @@ test("sign-out controls use one label and explain browser removal and current-ac
         "./Toggle": { Toggle: () => null },
         "../../_components/SavedAccountRemoveButton": { SavedAccountRemoveButton: () => null },
         "./useSavedAccountRemoval": { useSavedAccountRemoval: () => ({ isRemoving: false, removeAccount() {} }) },
+        "./account-frame.module.css": { default: { main: "account-main-spacing" } },
     });
     let signedOut = 0;
     const nodes = elements(AccountFrame({ accounts: [], onSignOut: () => { signedOut++; }, isSigningOut: false, isSwitchingAccount: false }));

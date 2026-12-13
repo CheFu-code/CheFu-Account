@@ -66,7 +66,9 @@ export function NotificationsSection({ appId, emailPreferences, onEmailPreferenc
                 throw new Error(typeof data?.message === "string" ? data.message : "Could not save your notification preference.");
             }
             onEmailPreferencesChange(current => ({ ...current, ...data.preferences }));
-            setMessage("Notification preference saved.");
+            setMessage(data.syncPending
+                ? "Preference saved. Email subscriptions will sync shortly."
+                : "Notification preference saved.");
         } catch (error) {
             setMessage(error instanceof Error ? error.message : "Please try again.");
         } finally {

@@ -16,6 +16,7 @@ import { Toggle } from "./Toggle";
 import type { AccountSession } from "../../../lib/chefu-account";
 import { SavedAccountRemoveButton } from "../../_components/SavedAccountRemoveButton";
 import { useSavedAccountRemoval } from "./useSavedAccountRemoval";
+import styles from "./account-frame.module.css";
 
 const THEME_STORAGE_KEY = "chefu-account-theme";
 
@@ -326,7 +327,7 @@ export function AccountFrame(props: AccountFrameProps) {
                 </div>
             </aside>
 
-            <main className="account-main">{props.children}</main>
+            <main className={`account-main ${styles.main}`}>{props.children}</main>
             {signOutConfirmationOpen ? (
                 <div
                     className="account-confirmation-backdrop"
