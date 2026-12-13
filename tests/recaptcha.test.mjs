@@ -12,6 +12,7 @@ function load(file, dependencies = {}, globals = {}) {
     vm.runInNewContext(code, { module: loaded, exports: loaded.exports, setTimeout, clearTimeout,
         process: { env: { NEXT_PUBLIC_RECAPTCHA_SITE_KEY: 'public-key' } },
         require: name => {
+            if (name === './registration-acquisition') return { clearAcquisitionSource() {} };
             if (name === './registration-metadata') return { collectRegistrationMetadata: () => ({ registrationSource: 'web', deviceType: 'mobile' }) };
             assert.ok(name in dependencies, name); return dependencies[name];
         }, ...globals });

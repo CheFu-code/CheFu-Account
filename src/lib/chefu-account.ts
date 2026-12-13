@@ -8,6 +8,7 @@ import {
 import { authMutationFetch, shareAuthRead } from "./auth-reads";
 import { executeRecaptcha } from "./recaptcha";
 import { collectRegistrationMetadata } from "./registration-metadata";
+import { clearAcquisitionSource } from "./registration-acquisition";
 
 export type { ChefuAppId };
 
@@ -278,6 +279,7 @@ export async function verifyEmailVerificationCode(
             data.message || data.error || "Unable to complete email verification.",
         );
     }
+    clearAcquisitionSource();
 }
 
 export class EmailVerificationCodeError extends Error {

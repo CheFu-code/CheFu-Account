@@ -11,7 +11,10 @@ function collect(browser, intl = Intl) {
         compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
     }).outputText;
     vm.runInNewContext(code, { exports: loaded.exports, module: loaded, navigator: browser, Intl: intl,
-        require: name => { assert.equal(name, '../../package.json'); return pkg; } });
+        require: name => {
+            if (name === './registration-acquisition') return { captureAcquisitionSource: () => undefined };
+            assert.equal(name, '../../package.json'); return pkg;
+        } });
     return loaded.exports.collectRegistrationMetadata();
 }
 

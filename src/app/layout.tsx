@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { ToasterProvider } from "./_components/ToasterProvider";
 import { QueryProvider } from "./_components/QueryProvider";
 import { ServiceWorkerRegistration } from "./_components/ServiceWorkerRegistration";
+import { AcquisitionCapture } from "./_components/AcquisitionCapture";
 import "./globals.css";
 import { RegisteredAppGate } from './_components/RegisteredAppGate';
 import type { RuntimeAppPolicy } from '../lib/redirect-policy';
@@ -102,6 +103,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                     }}
                 />
                 <QueryProvider>
+                    <AcquisitionCapture />
                     <ServiceWorkerRegistration />
                     <RegisteredAppGate policy={policy}>{children}</RegisteredAppGate>
                 </QueryProvider>

@@ -1,4 +1,5 @@
 import accountPackage from "../../package.json";
+import { captureAcquisitionSource } from "./registration-acquisition";
 
 export function collectRegistrationMetadata() {
     const browser = typeof navigator === "undefined" ? undefined : navigator;
@@ -13,6 +14,7 @@ export function collectRegistrationMetadata() {
         // Missing browser locale support must not prevent registration.
     }
     return {
+        acquisition: captureAcquisitionSource(),
         registrationSource: "web",
         registrationVersion: accountPackage.version,
         deviceType,
