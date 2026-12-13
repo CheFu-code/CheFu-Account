@@ -16,7 +16,7 @@ import type {
 
 export const defaultEmailPreferences: EmailPreferences = {
     activity: false,
-    general: false,
+    general: true,
     marketing: false,
     promotions: false,
     companyNews: false,

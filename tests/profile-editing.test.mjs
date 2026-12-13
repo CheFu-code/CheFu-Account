@@ -167,17 +167,22 @@ test("phone number is an editable contact field with no verification dialog", ()
     assert.equal(fields.personalInfoChanges("phone", draft, original).phone, "083 123 4567");
 });
 
-test("notification controls save one preference and keep the previous value after failure", async () => {
+test("notification controls update immediately, confirm saves, and roll back with a toast on failure", async () => {
     const harness = hooks();
     const requests = [];
-    let succeeds = true;
+    const notifications = [];
+    let respond;
     let preferences = { security: false, activity: false, general: false, promotions: false, companyNews: false, newsletters: false };
     const { NotificationsSection } = load("app/account/_components/sections/NotificationsSection.tsx", {
         react: harness.react,
+        sonner: { toast: {
+            success: message => notifications.push({ type: "success", message }),
+            error: (message, options) => notifications.push({ type: "error", message, ...options }),
+        } },
         "react/jsx-runtime": jsx,
-        "../../../../lib/auth-reads": { authMutationFetch: async (_url, options) => {
+        "../../../../lib/auth-reads": { authMutationFetch: (_url, options) => {
             requests.push(JSON.parse(options.body));
-            return { ok: succeeds, json: async () => succeeds ? { preferences: { ...preferences, ...JSON.parse(options.body) } } : { message: "Save failed" } };
+            return new Promise(resolve => { respond = resolve; });
         } },
         "../../../../lib/chefu-account": { apiUrl: path => path },
         "../AccountPrimitives": { AccountPanel: "section", SectionHeader: "header" },
@@ -194,13 +199,33 @@ test("notification controls save one preference and keep the previous value afte
     await control("Security alerts").props.onClick();
     assert.equal(requests.length, 0);
     await control("Promotions & Offers").props.onClick();
-    await new Promise(resolve => setImmediate(resolve));
     assert.deepEqual(requests, [{ promotions: true }]);
     assert.equal(preferences.promotions, true);
+    assert.equal(control("Promotions & Offers").props["aria-checked"], true);
+    assert.equal(control("Promotions & Offers").props["aria-busy"], true);
+    await control("Promotions & Offers").props.onClick();
+    assert.equal(requests.length, 1, "duplicate clicks cannot start another save");
+    respond({ ok: true, json: async () => ({ preferences: { promotions: true }, syncPending: true }) });
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(preferences.promotions, true);
+    assert.equal(control("Promotions & Offers").props.disabled, false);
+    assert.equal(notifications[0].type, "success");
     assert.equal(preferences.companyNews, false);
-    succeeds = false;
     await control("Company News").props.onClick();
+    assert.equal(preferences.companyNews, true, "the second preference also changes before the request completes");
+    respond({ ok: false, json: async () => ({ message: "Save failed" }) });
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(preferences.companyNews, false);
-    assert.equal(elements(render()).find(node => node.props?.role === "status").props.children, "Save failed");
+    assert.equal(preferences.promotions, true, "rollback preserves other saved choices");
+    assert.equal(control("Company News").props.disabled, false);
+    assert.equal(notifications[1].type, "error");
+    assert.equal(notifications[1].description, "Save failed");
+    assert.match(elements(render()).find(node => node.props?.role === "status").props.children, /previous preference has been restored/);
+
+    await control("Promotions & Offers").props.onClick();
+    assert.equal(preferences.promotions, false, "turning a preference off is also optimistic");
+    respond({ ok: true, json: async () => ({ preferences: { promotions: true } }) });
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(preferences.promotions, true, "an unconfirmed value also rolls back");
+    assert.equal(notifications[2].type, "error");
 });

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { toast } from "sonner";
 import { authMutationFetch } from "../../../../lib/auth-reads";
 import { apiUrl, type ChefuAppId } from "../../../../lib/chefu-account";
 import type { AccountResponse, EmailPreferences } from "../account-types";
@@ -52,25 +53,32 @@ export function NotificationsSection({ appId, emailPreferences, onEmailPreferenc
             return;
         }
         locked.current = true;
+        const previousValue = emailPreferences[key];
+        const nextValue = !previousValue;
+        onEmailPreferencesChange(current => ({ ...current, [key]: nextValue }));
         setSaving(key);
-        setMessage("");
+        setMessage("Saving your preference…");
         try {
             const response = await authMutationFetch(apiUrl("/notifications/preferences"), {
                 method: "PATCH",
                 credentials: "include",
                 headers: { "Content-Type": "application/json", "x-chefu-app": appId },
-                body: JSON.stringify({ [key]: !emailPreferences[key] }),
+                body: JSON.stringify({ [key]: nextValue }),
             });
             const data = await response.json().catch(() => null);
-            if (!response.ok || typeof data?.preferences?.[key] !== "boolean") {
+            if (!response.ok || data?.preferences?.[key] !== nextValue) {
                 throw new Error(typeof data?.message === "string" ? data.message : "Could not save your notification preference.");
             }
-            onEmailPreferencesChange(current => ({ ...current, ...data.preferences }));
-            setMessage(data.syncPending
+            const successMessage = data.syncPending
                 ? "Preference saved. Email subscriptions will sync shortly."
-                : "Notification preference saved.");
+                : "Notification preference saved.";
+            setMessage(successMessage);
+            toast.success(successMessage);
         } catch (error) {
-            setMessage(error instanceof Error ? error.message : "Please try again.");
+            onEmailPreferencesChange(current => ({ ...current, [key]: previousValue }));
+            const errorMessage = error instanceof Error ? error.message : "Please try again.";
+            setMessage(`${errorMessage} Your previous preference has been restored.`);
+            toast.error("Could not save your preference. Change reverted.", { description: errorMessage });
         } finally {
             locked.current = false;
             setSaving(null);
