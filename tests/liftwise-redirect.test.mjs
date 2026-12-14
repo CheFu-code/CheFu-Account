@@ -125,11 +125,11 @@ test("ShopYethu web uses central sessions; only its registered mobile PKCE callb
 });
 
 test("another client, callback, app, or tampered state is rejected", () => {
-  for (const value of [params("nook-mobile", "nook://sso-callback"), params("liftwise-mobile", "https://evil.example/app/liftwise/sso-callback"), params("liftwise-web", "https://evil.example/sso-callback")]) {
+  for (const value of [params("cloudence-mobile", "cloudence://sso-callback"), params("liftwise-mobile", "https://evil.example/app/liftwise/sso-callback"), params("liftwise-web", "https://evil.example/sso-callback")]) {
     assert.equal(validateAuthRedirectParams(value).ok, false);
   }
   const value = params();
-  value.set("app", "nook");
+  value.set("app", "cloudence");
   assert.equal(validateAuthRedirectParams(value).ok, false);
   const invalid = params();
   const authorize = new URL(invalid.get("returnTo"));

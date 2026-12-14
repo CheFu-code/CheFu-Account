@@ -31,7 +31,6 @@ const appLabels: Record<ChefuAppId, string> = {
     "logix-dash": "Logix Dashboard",
     merchant: "Chefu Merchant",
     cloudence: "Cloudence",
-    nook: "Nook",
     liftwise: "LiftWise",
     shopyethu: "ShopYethu",
 };

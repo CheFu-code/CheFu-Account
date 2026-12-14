@@ -1,4 +1,4 @@
-type BuiltInAppId = "root" | "admin" | "merchant" | "quantum" | "infinity" | "logix" | "logix-dash" | "cloudence" | "nook" | "liftwise" | "shopyethu";
+type BuiltInAppId = "root" | "admin" | "merchant" | "quantum" | "infinity" | "logix" | "logix-dash" | "cloudence" | "liftwise" | "shopyethu";
 export type ChefuAppId = BuiltInAppId | (string & {});
 export type RuntimeAppPolicy = { id: string; name: string; origins: string[]; clients: { id: string; redirectUris: string[]; scopes: string[] }[] };
 let runtimePolicy: RuntimeAppPolicy | null = null;
@@ -94,10 +94,6 @@ const CHEFU_APP_RETURN_TO_POLICY: Record<BuiltInAppId, AppRedirectPolicy> = {
         allowedOrigins: ["https://cloudence.chefu.co.za"],
         oauthClientIds: ["cloudence-web", "cloudence-mobile"],
     },
-    nook: {
-        allowedOrigins: [],
-        oauthClientIds: ["nook-mobile"],
-    },
     liftwise: {
         allowedOrigins: [],
         oauthClientIds: ["liftwise-mobile", "liftwise-web"],
@@ -138,10 +134,6 @@ const OAUTH_CLIENT_RETURN_TO_POLICY: Record<string, OauthClientRedirectPolicy> =
     "infinity-mobile": {
         appId: "infinity",
         redirectUris: ["infinity://auth"],
-    },
-    "nook-mobile": {
-        appId: "nook",
-        redirectUris: ["nook://sso-callback"],
     },
     "liftwise-mobile": {
         appId: "liftwise",
@@ -193,7 +185,6 @@ export function resolveChefuAppId(value?: string | null, registry = runtimePolic
     if (normalized === "logix") return "logix";
     if (normalized === "logix-dash") return "logix-dash";
     if (normalized === "cloudence") return "cloudence";
-    if (normalized === "nook") return "nook";
     if (normalized === "liftwise") return "liftwise";
     if (normalized === "shopyethu") return "shopyethu";
     if (normalized === "merchant") return "merchant";
@@ -215,7 +206,6 @@ export function isKnownChefuAppParam(value?: string | null, registry = runtimePo
         normalized === "logix" ||
         normalized === "logix-dash" ||
         normalized === "cloudence" ||
-        normalized === "nook" ||
         normalized === "liftwise" ||
         normalized === "shopyethu" ||
         normalized === "merchant"
