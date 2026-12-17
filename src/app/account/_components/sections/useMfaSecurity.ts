@@ -5,6 +5,7 @@ import QRCode from "qrcode";
 import { useSecurityReads } from "./useSecurityReads";
 import { sendSecurityNotification } from "./security-notifications";
 import { authMutationFetch } from "../../../../lib/auth-reads";
+import { recentSignInAction } from "../../../../lib/recent-sign-in";
 export type { TrustedDevice } from "./useSecurityReads";
 import { useMemo, useState, type FormEvent } from "react";
 import { toast } from "sonner";
@@ -118,6 +119,7 @@ export function useMfaSecurity({ account, appId }: UseMfaSecurityOptions) {
         } catch (error) {
             toast.error("Unable to generate recovery codes.", {
                 description: error instanceof Error ? error.message : "Please try again.",
+                action: error instanceof Error ? recentSignInAction(error.message) : undefined,
             });
         } finally {
             setIsGeneratingCodes(false);

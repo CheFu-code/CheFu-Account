@@ -11,7 +11,7 @@ function load(file, dependencies = {}, globals = {}) {
         compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
     }).outputText;
     vm.runInNewContext(code, { module: loaded, exports: loaded.exports,
-        require: name => { assert.ok(name in dependencies, name); return dependencies[name]; }, AbortController, ...globals });
+        require: name => { assert.ok(name in dependencies, name); return dependencies[name]; }, AbortController, setTimeout, clearTimeout, ...globals });
     return loaded.exports;
 }
 function deferred() {
@@ -126,4 +126,42 @@ test('auth invalidation aborts obsolete shared requests', async () => {
     reads.invalidateAuthReads();
     assert.equal(signal.aborted, true);
     await rejected;
+});
+
+test('cookie mutations serialize; a failed request releases the queue and reads wait for every queued change', async () => {
+    const first = deferred();
+    const sent = [];
+    const reads = load('lib/auth-reads.ts', {}, { fetch: async (input, init) => {
+        sent.push(typeof input === 'string' ? input : input.url);
+        assert.equal(init.cache, 'no-store');
+        assert.equal(init.redirect, 'error');
+        if (sent.length === 1) { await first.promise; throw new Error('offline'); }
+        return { ok: true };
+    } });
+    const changes = [];
+    reads.subscribeAuthInvalidation(identity => changes.push(identity));
+    const failed = assert.rejects(reads.authMutationFetch({ url: '/auth/session' }, { method: 'DELETE' }), /offline/);
+    const second = reads.authMutationFetch('/auth/accounts/switch', { method: 'POST' });
+    let settled = false;
+    const idle = reads.waitForAuthMutations().then(() => { settled = true; });
+    await new Promise(setImmediate);
+    assert.deepEqual(sent, ['/auth/session']);
+    assert.equal(settled, false);
+    first.resolve();
+    await Promise.all([failed, second, idle]);
+    assert.deepEqual(sent, ['/auth/session', '/auth/accounts/switch']);
+    assert.equal(changes.every(Boolean), true, 'Request objects also invalidate identity');
+    assert.equal(settled, true);
+});
+
+test('browser cookie mutations use an origin-scoped Web Lock when available', async () => {
+    const events = [];
+    const reads = load('lib/auth-reads.ts', {}, {
+        navigator: { locks: { request: async (name, run) => {
+            events.push(name); const result = await run(); events.push('released'); return result;
+        } } },
+        fetch: async () => { events.push('fetch'); return { ok: true }; },
+    });
+    await reads.authMutationFetch('/auth/session', { method: 'POST' });
+    assert.deepEqual(events, ['chefu-auth-cookie-mutation', 'fetch', 'released']);
 });

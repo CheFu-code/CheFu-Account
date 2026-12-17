@@ -9,7 +9,7 @@ export function load(file, dependencies = {}, globals = {}) {
         compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
     }).outputText;
     vm.runInNewContext(code, { module: loaded, exports: loaded.exports,
-        require: name => { assert.ok(name in dependencies, name); return dependencies[name]; }, AbortController, ...globals });
+        require: name => { assert.ok(name in dependencies, name); return dependencies[name]; }, AbortController, setTimeout, clearTimeout, ...globals });
     return loaded.exports;
 }
 

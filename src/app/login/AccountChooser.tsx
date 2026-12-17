@@ -44,10 +44,12 @@ export function AccountChooser({
     const [error, setError] = useState<string | null>(null);
     const [notice, setNotice] = useState<string | null>(null);
     const actionLock = useRef(false);
+    const mounted = useRef(true);
     const isSwitching = pendingAction !== null;
     const destination = appName || chefuAppLabel(appId);
 
     useEffect(() => {
+        mounted.current = true;
         let active = true;
         void listChefuAccountSessions(appId)
             .then((result) => {
@@ -71,6 +73,7 @@ export function AccountChooser({
             });
         return () => {
             active = false;
+            mounted.current = false;
         };
     }, [appId, onAvailability]);
 
@@ -81,10 +84,12 @@ export function AccountChooser({
         setError(null);
         setNotice(null);
         try {
-            const result = account.slot !== null ? await switchChefuAccount(account.slot) : undefined;
+            const result = account.slot !== null ? await switchChefuAccount(account.slot, account.email) : undefined;
+            if (!mounted.current) return;
             setPendingAction({ kind: "select", account, phase: "continuing" });
             await onSelected(account, result);
         } catch (cause) {
+            if (!mounted.current) return;
             setError(
                 cause instanceof Error
                     ? cause.message
@@ -103,7 +108,8 @@ export function AccountChooser({
         setError(null);
         setNotice(null);
         try {
-            await removeSavedAccount(account.slot);
+            await removeSavedAccount(account.slot, account.email);
+            if (!mounted.current) return;
             setAccounts((current) =>
                 current.filter((item) => item.slot !== account.slot),
             );
@@ -112,6 +118,7 @@ export function AccountChooser({
                 `${account.email} was removed from this browser. You can add it again anytime.`,
             );
         } catch (cause) {
+            if (!mounted.current) return;
             setError(
                 cause instanceof Error
                     ? cause.message
@@ -119,7 +126,7 @@ export function AccountChooser({
             );
         } finally {
             actionLock.current = false;
-            setPendingAction(null);
+            if (mounted.current) setPendingAction(null);
         }
     }
 
@@ -147,6 +154,13 @@ export function AccountChooser({
                         className="account-auth-muted mt-4 text-sm"
                     >
                         {notice}
+                    </p>
+                )}
+                {pendingAction && (
+                    <p role="status" aria-live="polite" className="account-auth-muted mt-4 text-sm">
+                        {pendingAction.kind === "remove" ? "Removing saved account…"
+                            : pendingAction.phase === "continuing" ? `Continuing to ${destination}…`
+                                : "Signing you in…"}
                     </p>
                 )}
                 <div className="mt-6 space-y-2">

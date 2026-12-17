@@ -5,6 +5,7 @@ const pending = new Map<string, { promise: Promise<unknown>; controller: AbortCo
 const listeners = new Set<(identityChanged: boolean) => void>();
 let mutations = 0;
 const mutationWaiters = new Set<() => void>();
+let mutationTail: Promise<unknown> = Promise.resolve();
 
 export function subscribeAuthInvalidation(listener: (identityChanged: boolean) => void) {
     listeners.add(listener);
@@ -54,12 +55,32 @@ export function shareAuthRead<T>(key: string, task: (signal: AbortSignal) => Pro
 }
 
 export async function authMutationFetch(input: RequestInfo | URL, init?: RequestInit) {
-    const path = typeof input === "string" ? input : String(input);
-    const identityChanged = /\/auth\/(?:session(?:[/?]|$)|accounts\/switch|email-verification\/verify|passkey\/session\/verify|account(?:[/?]|$))/.test(path);
+    const path = typeof input === "object" && "url" in input ? input.url : String(input);
+    const identityChanged = /\/auth\/(?:session(?:[/?]|$)|logout(?:[/?]|$)|accounts(?:[/?]|$)|email-verification\/verify|passkey\/session\/verify|account(?:[/?]|$))/.test(path);
     mutations++;
     invalidateAuthReads(identityChanged);
+    const send = async () => {
+        const controller = new AbortController();
+        const signal = init?.signal ?? (typeof input === "object" && "signal" in input ? input.signal : undefined);
+        const cancel = () => controller.abort();
+        if (signal?.aborted) cancel();
+        signal?.addEventListener("abort", cancel, { once: true });
+        const timeout = setTimeout(cancel, 30_000);
+        try { return await fetch(input, { ...init, signal: controller.signal, cache: "no-store", redirect: "error" }); }
+        finally { clearTimeout(timeout); signal?.removeEventListener("abort", cancel); }
+    };
+    // Cookie mutations must finish in order. Web Locks extends that ordering
+    // across tabs on this origin without storing credentials or extra API calls.
+    const run = async (): Promise<Response> => {
+        if (typeof navigator !== "undefined" && navigator.locks) {
+            return await navigator.locks.request("chefu-auth-cookie-mutation", async () => await send());
+        }
+        return await send();
+    };
+    const request = mutationTail.then(run, run);
+    mutationTail = request.catch(() => undefined);
     try {
-        return await fetch(input, init);
+        return await request;
     } finally {
         mutations--;
         invalidateAuthReads(identityChanged);

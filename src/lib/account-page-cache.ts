@@ -41,7 +41,7 @@ subscribeCacheEvents(event => {
     if (event.kind === "session") {
         invalidate(true, false);
         // Cookie changes are shared by tabs; discard any rendered old account.
-        if (typeof window !== "undefined" && window.location.pathname === "/account") window.location.reload();
+        if (typeof window !== "undefined" && /^\/account(?:\/|$)/.test(window.location.pathname)) window.location.reload();
     } else if (event.account === pages.identity) {
         pages.dropMemory();
         notify(false);

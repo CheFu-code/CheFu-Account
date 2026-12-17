@@ -39,6 +39,7 @@ export function LoginClient() {
     const [isResendingTrustedDeviceCode, setIsResendingTrustedDeviceCode] = useState(false);
     const [trustDeviceVerificationOpen, setTrustDeviceVerificationOpen] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const submitLock = useRef(false);
     const [mfaCode, setMfaCode] = useState("");
     const [mfaEmail, setMfaEmail] = useState("");
     const [mfaPendingCredential, setMfaPendingCredential] = useState("");
@@ -126,12 +127,14 @@ export function LoginClient() {
 
     const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
+        if (submitLock.current) return;
 
         if (!email || !password) {
             toast.error("Please enter both email and password.");
             return;
         }
 
+        submitLock.current = true;
         setIsSubmitting(true);
 
         try {
@@ -149,18 +152,21 @@ export function LoginClient() {
                 toast.error(readLoginError(error));
             }
         } finally {
+            submitLock.current = false;
             setIsSubmitting(false);
         }
     };
 
     const onMfaSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
+        if (submitLock.current) return;
 
         if (!mfaPendingCredential || !mfaEnrollmentId || mfaCode.length !== 6) {
             toast.error("Enter the 6-digit authenticator code.");
             return;
         }
 
+        submitLock.current = true;
         setIsSubmitting(true);
 
         try {
@@ -183,11 +189,14 @@ export function LoginClient() {
                 description: readMfaError(error),
             });
         } finally {
+            submitLock.current = false;
             setIsSubmitting(false);
         }
     };
 
     const onPasskeySignIn = async () => {
+        if (submitLock.current) return;
+        submitLock.current = true;
         setIsSubmitting(true);
 
         try {
@@ -204,6 +213,7 @@ export function LoginClient() {
                 description: error instanceof Error ? error.message : "Please try again.",
             });
         } finally {
+            submitLock.current = false;
             setIsSubmitting(false);
         }
     };

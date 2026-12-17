@@ -351,8 +351,10 @@ export async function listChefuAccountSessions(appId: ChefuAppId): Promise<Accou
             if (response.status === 401) return [];
             if (!response.ok) throw new Error(await readApiError(response));
             const result = (await response.json()) as { accounts?: AccountSession[] };
-            if (!Array.isArray(result?.accounts) || result.accounts.some(account => !account || typeof account.email !== "string"
-                || !account.email || typeof account.active !== "boolean" || (account.slot !== null && !Number.isInteger(account.slot)))) {
+            if (!Array.isArray(result?.accounts) || result.accounts.length > 9 || result.accounts.some(account => !account || typeof account.email !== "string"
+                || !account.email || account.email.length > 254 || typeof account.active !== "boolean" ||
+                (account.slot !== null && (!Number.isInteger(account.slot) || account.slot < 0 || account.slot >= 8))) ||
+                new Set(result.accounts.map(account => account.slot)).size !== result.accounts.length) {
                 throw new Error("The account list response was invalid.");
             }
             return result.accounts;
@@ -363,12 +365,12 @@ export async function listChefuAccountSessions(appId: ChefuAppId): Promise<Accou
     });
 }
 
-export async function switchChefuAccount(slot: number) {
+export async function switchChefuAccount(slot: number, expectedEmail?: string) {
     const response = await authMutationFetch(apiUrl("/auth/accounts/switch"), {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ slot }),
+        body: JSON.stringify({ slot, expectedEmail }),
     });
     if (!response.ok) throw new Error(await readApiError(response));
     return await response.json() as SessionTrustResult;

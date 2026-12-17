@@ -4,6 +4,7 @@ import {
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { apiUrl } from "../../../../lib/chefu-account";
+import { credentialActionError, recentSignInAction } from "../../../../lib/recent-sign-in";
 import { readAccountData } from "../../../../lib/account-data-api";
 import { authMutationFetch } from "../../../../lib/auth-reads";
 import { getPasskeyDeviceName } from "../../../../lib/passkey-device";
@@ -76,7 +77,7 @@ export function usePasskeyManagement() {
             });
 
             if (!optionsResponse.ok) {
-                throw new Error("Failed to get registration options");
+                throw await credentialActionError(optionsResponse, "Failed to get registration options");
             }
 
             const { challengeId, options } = await optionsResponse.json();
@@ -97,7 +98,7 @@ export function usePasskeyManagement() {
             });
 
             if (!verifyResponse.ok) {
-                throw new Error("Failed to verify registration");
+                throw await credentialActionError(verifyResponse, "Failed to verify registration");
             }
 
             toast.success("Passkey registered successfully!");
@@ -110,7 +111,7 @@ export function usePasskeyManagement() {
                 isRegistering: false,
                 error: message,
             }));
-            toast.error(message);
+            toast.error(message, { action: recentSignInAction(message) });
         }
     }, [loadCredentials]);
 
