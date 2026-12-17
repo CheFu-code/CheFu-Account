@@ -392,7 +392,7 @@ export function LoginClient() {
                     aria-modal="true"
                     aria-labelledby="trusted-device-title"
                 >
-                    <div className="w-full max-w-md rounded-xl border border-[var(--border)] bg-[var(--bg)] p-5 text-[var(--fg)] shadow-xl sm:p-6">
+                    <div className="w-full max-w-md rounded-xl bg-[var(--bg)] p-5 text-[var(--fg)] shadow-xl sm:p-6">
                         <h2 id="trusted-device-title" className="text-xl font-semibold text-[var(--fg)]">
                             Verify this device
                         </h2>
@@ -427,7 +427,7 @@ export function LoginClient() {
                                                 handleTrustedDeviceCodeKeyDown(index, event)
                                             }
                                             onPaste={handleTrustedDeviceCodePaste}
-                                            className="aspect-square w-full min-w-0 max-w-12 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] text-center text-xl font-semibold text-[var(--fg)] outline-none transition hover:border-[var(--accent)] focus:border-[var(--accent)] focus:ring-3 focus:ring-[var(--accent)]/15 sm:max-w-14"
+                                            className="aspect-square w-full min-w-0 max-w-12 rounded-lg bg-[var(--surface)] text-center text-xl font-semibold text-[var(--fg)] outline-none transition focus:ring-3 focus:ring-[var(--accent)]/15 sm:max-w-14"
                                             autoComplete={index === 0 ? "one-time-code" : "off"}
                                             autoFocus={index === 0}
                                         />

@@ -39,7 +39,7 @@ export function TrustedBrowsersPanel({ security }: Props) {
                 {security.isLoadingTrustedDevices && !security.trustedDevices.length ? (
                     <p role="status" className="py-4 text-sm text-[#8f887d]">Loading trusted browsers…</p>
                 ) : security.trustedDevices.length ? (
-                    <ul className="divide-y divide-white/8">
+                    <ul className=" ">
                         {security.trustedDevices.map(device => (
                             <li key={device.id} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
                                 <div className="flex items-start gap-3">
@@ -47,7 +47,7 @@ export function TrustedBrowsersPanel({ security }: Props) {
                                     <div>
                                         <p className="font-medium text-[#f4f0e8]">
                                             {device.deviceName}
-                                            {device.isCurrent && <span className="ml-2 rounded-full border border-[#e5ad5b]/20 bg-[#e5ad5b]/10 px-2 py-0.5 text-xs text-[#ffd18a]">This browser</span>}
+                                            {device.isCurrent && <span className="ml-2 rounded-full bg-[#e5ad5b]/10 px-2 py-0.5 text-xs text-[#ffd18a]">This browser</span>}
                                         </p>
                                         <p className="mt-1 text-xs leading-5 text-[#8f887d]">
                                             Trusted {new Date(device.createdAt).toLocaleString()} · Last used {new Date(device.lastSeenAt).toLocaleString()} · Expires {new Date(device.expiresAt).toLocaleString()}

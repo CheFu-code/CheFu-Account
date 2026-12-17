@@ -21,11 +21,11 @@ export function SectionCard({
     title: string;
 }) {
     return (
-        <section className="overflow-hidden rounded border border-[#e5e7eb] bg-white shadow-sm">
-            <div className="border-b border-[#e5e7eb] bg-[#f9fafb] p-5 sm:p-6">
+        <section className="overflow-hidden rounded bg-white shadow-sm">
+            <div className=" bg-[#f9fafb] p-5 sm:p-6">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="flex items-start gap-3">
-                        <span className="flex size-10 shrink-0 items-center justify-center rounded border border-[#d1d5db] bg-white text-[#1a3050]">
+                        <span className="flex size-10 shrink-0 items-center justify-center rounded bg-white text-[#1a3050]">
                             <Icon className="size-5" aria-hidden="true" />
                         </span>
                         <div>
@@ -39,7 +39,7 @@ export function SectionCard({
                     </div>
                     <div className="flex items-center gap-2">
                         {aside ? (
-                            <span className="rounded border border-[#d1d5db] bg-white px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-[#1a3050]">
+                            <span className="rounded bg-white px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-[#1a3050]">
                                 {aside}
                             </span>
                         ) : null}
@@ -65,7 +65,7 @@ export function QuickLink({
         <button
             type="button"
             onClick={onClick}
-            className="inline-flex items-center gap-2 rounded border border-[#d1d5db] bg-white px-3 py-2 text-xs font-semibold text-[#374151] transition hover:bg-[#f3f4f6]"
+            className="inline-flex items-center gap-2 rounded bg-white px-3 py-2 text-xs font-semibold text-[#374151] transition hover:bg-[#f3f4f6]"
         >
             <Icon className="size-4" aria-hidden="true" />
             {label}
@@ -163,7 +163,7 @@ export function TextField({
                 max={max}
                 value={value}
                 onChange={(event) => onChange(event.target.value)}
-                className="mt-2 h-10 w-full rounded border border-[#d1d5db] bg-white px-3 text-sm text-[#111827] outline-none transition placeholder:text-[#9ca3af] hover:border-[#9ca3af] focus:border-[#1a3050] focus:ring-2 focus:ring-[#1a3050]/10"
+                className="mt-2 h-10 w-full rounded bg-white px-3 text-sm text-[#111827] outline-none transition placeholder:text-[#9ca3af] focus:ring-2 focus:ring-[#1a3050]/10"
                 placeholder={placeholder}
             />
         </label>
@@ -180,7 +180,7 @@ export function LockedInfo({
     value: string;
 }) {
     return (
-        <div className="rounded border border-[#e5e7eb] bg-[#f9fafb] p-4">
+        <div className="rounded bg-[#f9fafb] p-4">
             <div className="flex items-start gap-3">
                 <LockKeyhole className="mt-0.5 size-4 text-[#6b7280]" aria-hidden="true" />
                 <div className="min-w-0">
@@ -210,7 +210,7 @@ export function SelectField({
             <select
                 value={value}
                 onChange={(event) => onChange(event.target.value)}
-                className="mt-2 h-10 w-full rounded border border-[#d1d5db] bg-white px-3 text-sm text-[#111827] outline-none transition hover:border-[#9ca3af] focus:border-[#1a3050] focus:ring-2 focus:ring-[#1a3050]/10"
+                className="mt-2 h-10 w-full rounded bg-white px-3 text-sm text-[#111827] outline-none transition focus:ring-2 focus:ring-[#1a3050]/10"
             >
                 {options.map((option) => (
                     <option key={option} value={option}>
@@ -232,7 +232,7 @@ export function SaveButton({ isSaving, label }: { isSaving: boolean; label: stri
             {isSaving ? (
                 <Loader2 className="size-4 animate-spin" aria-hidden="true" />
             ) : (
-                <Save className="size-4  mr-1.5" aria-hidden="true" />
+                <Save className="size-4 mr-1.5" aria-hidden="true" />
             )}
             {label}
         </AccountButton>

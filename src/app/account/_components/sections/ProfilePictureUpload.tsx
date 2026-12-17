@@ -47,11 +47,11 @@ export function ProfilePictureUpload({
     const initial = (userName.trim()[0] || "U").toUpperCase();
 
     return (
-        <div className="rounded border border-[var(--border)] bg-[var(--surface)] p-5">
+        <div className="rounded bg-[var(--surface)] p-5">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
                 {/* Profile Picture Display */}
                 <div className="relative group size-20 shrink-0 sm:size-24">
-                    <div className="size-full overflow-hidden rounded border-2 border-[var(--border-strong)] bg-[var(--surface-alt)] shadow-sm transition group-hover:border-[var(--accent)]">
+                    <div className="size-full overflow-hidden rounded bg-[var(--surface-alt)] shadow-sm transition ">
                         {displayImageUrl ? (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img
@@ -109,7 +109,7 @@ export function ProfilePictureUpload({
                             type="button"
                             onClick={() => fileInputRef.current?.click()}
                             disabled={disabled || isUploading}
-                            className="inline-flex items-center gap-2 rounded border border-[var(--border-strong)] bg-[var(--bg)] px-3.5 py-1.5 text-xs font-semibold text-[var(--fg-2)] transition hover:border-[var(--accent)] hover:bg-[var(--surface-alt)] disabled:cursor-not-allowed disabled:opacity-60"
+                            className="inline-flex items-center gap-2 rounded bg-[var(--bg)] px-3.5 py-1.5 text-xs font-semibold text-[var(--fg-2)] transition hover:bg-[var(--surface-alt)] disabled:cursor-not-allowed disabled:opacity-60"
                         >
                             {isUploading ? (
                                 <>
@@ -129,7 +129,7 @@ export function ProfilePictureUpload({
 
             {/* Error Message */}
             {error && (
-                <div role="alert" className="mt-4 flex items-start gap-2.5 rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-xs text-[var(--danger)]">
+                <div role="alert" className="mt-4 flex items-start gap-2.5 rounded-lg bg-red-500/10 p-3 text-xs text-[var(--danger)]">
                     <AlertCircle className="mt-0.5 size-4 shrink-0 text-red-400" />
                     <div className="flex-1">
                         <p>{error}</p>

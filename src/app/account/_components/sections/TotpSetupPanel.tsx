@@ -34,7 +34,7 @@ export function TotpSetupPanel({
                 if (event.key === "Escape" && !isVerifying) onCancel();
             }}
         >
-            <div className="max-h-[calc(100dvh-2rem)] w-full max-w-2xl overflow-y-auto rounded-[2rem] border border-white/12 bg-[#1a1916] p-6 text-[#f4f0e8] shadow-2xl shadow-black/50">
+            <div className="max-h-[calc(100dvh-2rem)] w-full max-w-2xl overflow-y-auto rounded-[2rem] bg-[#1a1916] p-6 text-[#f4f0e8] shadow-2xl shadow-black/50">
                 <div className="flex items-start justify-between gap-4">
                     <div>
                         <h3 id="totp-setup-title" className="text-xl font-semibold tracking-[-0.03em]">
@@ -71,7 +71,7 @@ export function TotpSetupPanel({
                             <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#bdb5a8]">
                                 Manual setup key
                             </p>
-                            <code className="mt-2 block break-all rounded-xl border border-white/10 bg-[#11110f] p-3 text-sm font-semibold text-[#f4f0e8]">
+                            <code className="mt-2 block break-all rounded-xl bg-[#11110f] p-3 text-sm font-semibold text-[#f4f0e8]">
                                 {secretText}
                             </code>
                         </div>

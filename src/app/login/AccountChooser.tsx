@@ -132,7 +132,7 @@ export function AccountChooser({
 
     return (
         <main className="account-auth-screen flex min-h-dvh flex-col items-center justify-center px-4 py-12">
-            <section className="account-auth-card w-full max-w-105 rounded-xl border p-7 shadow-sm sm:p-9">
+            <section className="account-auth-card w-full max-w-105 rounded-xl p-7 shadow-sm sm:p-9">
                 <h1 className="text-2xl font-semibold tracking-tight">
                     {isLoading ? "Continue to sign in" : accounts.length ? "Choose an account" : "Sign in or create an account"}
                 </h1>
@@ -143,7 +143,7 @@ export function AccountChooser({
                 {error ? (
                     <p
                         role="alert"
-                        className="mt-5 rounded-lg border border-red-300/40 bg-red-500/10 p-3 text-sm text-red-700"
+                        className="mt-5 rounded-lg bg-red-500/10 p-3 text-sm text-red-700"
                     >
                         {error}
                     </p>
@@ -172,9 +172,9 @@ export function AccountChooser({
                             return (
                             <div
                                 key={`${account.slot ?? "active"}:${account.email}`}
-                                className={`flex items-center rounded-lg border transition-colors ${pending
-                                    ? "border-[var(--accent)] bg-[var(--accent)]/5"
-                                    : "border-[var(--border)]"}`}
+                                className={`flex items-center rounded-lg transition-colors ${pending
+                                    ? " bg-[var(--accent)]/5"
+                                    : ""}`}
                             >
                                 <button
                                     key={`${account.slot ?? "active"}:${account.email}`}
@@ -222,11 +222,11 @@ export function AccountChooser({
                     type="button"
                     onClick={() => { if (!actionLock.current) onAddAccount(); }}
                     disabled={isSwitching}
-                    className="mt-5 h-11 w-full rounded-lg border border-[var(--border-strong)] px-4 text-sm font-semibold text-[var(--fg)] hover:border-[var(--accent)] disabled:opacity-60"
+                    className="mt-5 h-11 w-full rounded-lg px-4 text-sm font-semibold text-[var(--fg)] disabled:opacity-60"
                 >
                     {accounts.length ? "Sign in with another account" : "Sign in"}
                 </button>
-                {registerHref && <div className="mt-6 border-t border-[var(--border)] pt-5 text-center">
+                {registerHref && <div className="mt-6 pt-5 text-center">
                     <p className="account-auth-muted text-sm">New here?</p>
                     <Link href={registerHref} aria-disabled={isSwitching} onClick={event => { if (actionLock.current) event.preventDefault(); }}
                         className="account-auth-link mt-2 inline-flex min-h-11 items-center justify-center rounded-lg px-4 text-sm font-semibold underline underline-offset-4 aria-disabled:opacity-50">

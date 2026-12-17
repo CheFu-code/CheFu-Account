@@ -87,7 +87,7 @@ export function SixDigitCodeInput({
                         }
                         onKeyDown={(event) => handleKeyDown(index, event)}
                         onPaste={handlePaste}
-                        className="aspect-square w-full min-w-0 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] text-center text-xl font-semibold text-[var(--fg)] outline-none transition hover:border-[var(--accent)] focus:border-[var(--accent)] focus:ring-3 focus:ring-[var(--accent)]/15"
+                        className="aspect-square w-full min-w-0 rounded-lg bg-[var(--surface)] text-center text-xl font-semibold text-[var(--fg)] outline-none transition focus:ring-3 focus:ring-[var(--accent)]/15"
                         autoComplete={index === 0 ? "one-time-code" : "off"}
                         autoFocus={index === 0}
                     />

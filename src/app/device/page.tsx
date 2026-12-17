@@ -105,7 +105,7 @@ function DeviceAuthContent() {
                 <p style={{ margin: 0, color: "#cbd5e1", lineHeight: 1.5, marginBottom: 20 }}>{message}</p>
 
                 {deviceCodeHint && (
-                    <div style={{ background: "#0f172a", border: "1px solid #334155", borderRadius: 12, padding: 12, marginBottom: 20 }}>
+                    <div style={{ background: "#0f172a", border: "none", borderRadius: 12, padding: 12, marginBottom: 20 }}>
                         <div style={{ color: "#94a3b8", fontSize: 12, marginBottom: 4 }}>Device code</div>
                         <div style={{ fontWeight: 700, letterSpacing: 2 }}>{deviceCodeHint}</div>
                     </div>
@@ -116,19 +116,19 @@ function DeviceAuthContent() {
                         <>
                             <label style={{ display: "grid", gap: 8 }}>
                                 <span style={{ color: "#cbd5e1" }}>Email</span>
-                                <input value={email} onChange={(event) => setEmail(event.target.value)} type="email" placeholder="you@example.com" style={{ borderRadius: 10, border: "1px solid #475569", background: "#020817", color: "white", padding: "12px 14px" }} />
+                                <input value={email} onChange={(event) => setEmail(event.target.value)} type="email" placeholder="you@example.com" style={{ borderRadius: 10, border: "none", background: "#020817", color: "white", padding: "12px 14px" }} />
                             </label>
 
                             <label style={{ display: "grid", gap: 8 }}>
                                 <span style={{ color: "#cbd5e1" }}>Password</span>
-                                <input value={password} onChange={(event) => setPassword(event.target.value)} type="password" placeholder="Password" style={{ borderRadius: 10, border: "1px solid #475569", background: "#020817", color: "white", padding: "12px 14px" }} />
+                                <input value={password} onChange={(event) => setPassword(event.target.value)} type="password" placeholder="Password" style={{ borderRadius: 10, border: "none", background: "#020817", color: "white", padding: "12px 14px" }} />
                             </label>
                         </>
                     )}
 
                     <label style={{ display: "grid", gap: 8 }}>
                         <span style={{ color: "#cbd5e1" }}>Terminal code</span>
-                        <input value={code} onChange={(event) => setCode(event.target.value)} placeholder="CHEFU-ABCD" style={{ borderRadius: 10, border: "1px solid #475569", background: "#020817", color: "white", padding: "12px 14px", letterSpacing: 1.5 }} />
+                        <input value={code} onChange={(event) => setCode(event.target.value)} placeholder="CHEFU-ABCD" style={{ borderRadius: 10, border: "none", background: "#020817", color: "white", padding: "12px 14px", letterSpacing: 1.5 }} />
                     </label>
 
                     {mfaPendingCredential ? (
@@ -143,7 +143,7 @@ function DeviceAuthContent() {
                                     setMfaCode(event.target.value.replace(/\D/g, "").slice(0, 6))
                                 }
                                 placeholder="000000"
-                                style={{ borderRadius: 10, border: "1px solid #475569", background: "#020817", color: "white", padding: "12px 14px", letterSpacing: 2 }}
+                                style={{ borderRadius: 10, border: "none", background: "#020817", color: "white", padding: "12px 14px", letterSpacing: 2 }}
                             />
                         </label>
                     ) : null}

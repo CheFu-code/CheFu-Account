@@ -28,7 +28,7 @@ export function ExistingSessionGate({ children }: { children: ReactNode }) {
             <div
                 role="status"
                 aria-live="polite"
-                className="account-auth-card flex w-full max-w-sm flex-col items-center rounded-xl border p-8 text-center shadow-sm"
+                className="account-auth-card flex w-full max-w-sm flex-col items-center rounded-xl p-8 text-center shadow-sm"
             >
                 <span
                     className="mb-5 grid size-12 place-items-center rounded-full border-4 border-[var(--border)] border-t-[var(--accent)] animate-spin"

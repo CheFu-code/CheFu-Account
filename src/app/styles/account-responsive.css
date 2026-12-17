@@ -1,0 +1,60 @@
+@media (max-width: 767px) {
+    .account-auth-dialog { padding: 20px; }
+    .account-shell { display: block; height: 100dvh; overflow: hidden; }
+    .account-mobile-header { display: flex; height: 52px; align-items: center; justify-content: space-between; padding: 0 16px; border: 0; background: var(--surface); }
+    .account-sidebar { position: fixed; inset: 0 auto 0 0; z-index: 40; width: min(280px, 88vw); height: 100dvh; transform: translateX(-100%); transition: transform .2s; box-shadow: 8px 0 24px rgba(0,0,0,.08); }
+    .account-sidebar-open { transform: translateX(0); }
+    .account-sidebar-account-popover {
+        position: fixed;
+        right: 12px;
+        bottom: 12px;
+        left: 12px;
+        width: auto;
+        max-height: calc(100dvh - 24px);
+    }
+    .account-main { padding: 28px 16px 40px; }
+    .account-page-heading { margin: -28px -16px 32px; padding: 28px 16px 22px; }
+    .account-page-heading h1 { font-size: clamp(26px, 8vw, 34px); }
+    .account-section-header { margin-bottom: 20px; padding-bottom: 16px; }
+    .account-section-header h1 { font-size: clamp(20px, 7vw, 24px); }
+    .account-section-header p { font-size: 13px; }
+    .account-panel { padding: 16px; }
+    .account-field-row { grid-template-columns: 1fr; gap: 5px; padding: 13px 0; }
+    .account-setting-row { align-items: flex-start; gap: 12px; }
+    .account-setting-row > :last-child { flex-shrink: 0; }
+    .account-profile-identity { align-items: flex-start; flex-wrap: wrap; gap: 14px; padding: 16px; }
+    .account-profile-avatar { width: 56px; height: 56px; font-size: 16px; }
+    .account-profile-identity h2 { font-size: 17px; overflow-wrap: anywhere; }
+    .account-profile-identity p { font-size: 13px; overflow-wrap: anywhere; }
+    .account-profile-action { flex-basis: 100%; width: 100%; margin: 4px 0 0; }
+    .account-profile-action .account-button { width: 100%; }
+    .account-personal-toolbar { align-items: flex-start; flex-direction: column; }
+    .account-personal-toolbar > button { width: 100%; }
+    .account-personal-grid { grid-template-columns: 1fr; gap: 12px; }
+    .account-personal-section .account-section-header h1 { font-size: 21px; }
+    .account-personal-fields .account-field-row { grid-template-columns: 1fr; gap: 5px; padding: 14px 0; }
+    .account-personal-fields .account-field-row dt,
+    .account-personal-fields .account-field-row dd { font-size: 14px; }
+    .account-contact-fields .account-field-row { grid-template-columns: 1fr; gap: 5px; padding: 14px 0; }
+    .account-contact-fields .account-field-row dt,
+    .account-contact-fields .account-field-row dd { font-size: 14px; }
+    .account-contact-toolbar { align-items: flex-start; }
+    .account-edit-grid { grid-template-columns: 1fr; }
+    .account-main .flex-wrap { row-gap: 10px; }
+    .account-main h1 { overflow-wrap: anywhere; }
+    .account-security-section > .account-security-panel + .account-security-panel { margin-top: 20px; }
+    .account-security-settings-groups { gap: 16px; }
+    .account-security-settings-groups > .account-security-group { padding-bottom: 16px; }
+    .account-security-action-rows > .flex-col { align-items: stretch; }
+    .account-security-action-rows > .flex-col > div:first-child { min-width: 0; }
+    .account-security-action-rows > .flex-col > div:last-child { align-self: flex-start; }
+    .account-security-rows p { overflow-wrap: anywhere; }
+    .account-passkey-list > div { flex-wrap: wrap; gap: 12px; padding-inline: 0; }
+    .account-passkey-list > div > div:first-child { min-width: 0; overflow-wrap: anywhere; }
+    .account-main .text-3xl,
+    .account-main .text-4xl { font-size: clamp(1.75rem, 9vw, 2.25rem); line-height: 1.1; }
+}
+
+@media (min-width: 768px) {
+    .account-sidebar .md\:hidden { display: none; }
+}

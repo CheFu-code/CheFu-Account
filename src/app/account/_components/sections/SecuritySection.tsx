@@ -118,7 +118,7 @@ export function SecuritySection({
                                 }
                                 action={
                                     security.summary?.emailVerified ? (
-                                        <span className="inline-flex items-center gap-2 rounded-full border border-[#e5ad5b]/20 bg-[#e5ad5b]/10 px-4 py-2.5 text-sm font-bold text-[#ffd18a]">
+                                        <span className="inline-flex items-center gap-2 rounded-full bg-[#e5ad5b]/10 px-4 py-2.5 text-sm font-bold text-[#ffd18a]">
                                             <CheckCircle2 className="size-4" />
                                             Verified
                                         </span>
@@ -237,7 +237,7 @@ export function SecuritySection({
                             ) : null}
 
                             {security.codes.length ? (
-                                <div className="mt-4 rounded-lg border border-amber-300/25 bg-amber-300/8 p-4">
+                                <div className="mt-4 rounded-lg bg-amber-300/8 p-4">
                                     <div className="mb-3 flex items-center justify-between gap-3">
                                         <p className="text-sm font-semibold text-amber-100">
                                             Store these now. They will not be shown again.
@@ -274,12 +274,12 @@ export function SecuritySection({
 
             <AccountPanel className="account-security-panel">
                 <section
-                    className="rounded-xl border border-[var(--danger)]/35 bg-[var(--danger-soft)] p-4 sm:p-5"
+                    className="rounded-xl bg-[var(--danger-soft)] p-4 sm:p-5"
                     aria-labelledby="security-danger-zone-title"
                 >
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                         <div className="flex items-start gap-3">
-                            <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl border border-[var(--danger)]/25 bg-[var(--bg)] text-[var(--danger)]">
+                            <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-[var(--bg)] text-[var(--danger)]">
                                 <AlertTriangle className="size-4" aria-hidden="true" />
                             </span>
                             <div>

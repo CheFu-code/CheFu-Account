@@ -21,7 +21,7 @@ export function AccountAuthScreen(props: AccountAuthScreenProps) {
     return (
         <main className="account-auth-screen flex min-h-dvh flex-col px-2 sm:px-4">
             <div className="flex flex-1 flex-col items-center justify-center py-6 sm:py-12">
-                <div className="account-auth-card w-full rounded-xl border p-4 shadow-sm sm:max-w-105 sm:p-9">
+                <div className="account-auth-card w-full rounded-xl p-4 shadow-sm sm:max-w-105 sm:p-9">
                     <h1 className="text-2xl font-semibold tracking-tight">{copy.eyebrow}</h1>
                     <p className="account-auth-muted mt-1.5 text-sm">Continue to {appName}</p>
 
@@ -162,7 +162,7 @@ export function AccountAuthScreen(props: AccountAuthScreenProps) {
                                     onClick={props.onPasskeyClick}
                                     aria-label={props.isPasskeySubmitting ? "Waiting for passkey" : "Sign in with a passkey"}
                                     disabled={props.isPasskeySubmitting || isSubmitting}
-                                    className="account-auth-passkey inline-flex min-h-12 min-w-0 items-center justify-center gap-2 rounded-lg border px-2 py-2.5 text-sm font-medium leading-5 transition focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                                    className="account-auth-passkey inline-flex min-h-12 min-w-0 items-center justify-center gap-2 rounded-lg px-2 py-2.5 text-sm font-medium leading-5 transition focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
                                 >
                                     {props.isPasskeySubmitting ? (
                                         <Loader2 className="size-4 shrink-0 animate-spin" aria-hidden="true" />
@@ -174,7 +174,7 @@ export function AccountAuthScreen(props: AccountAuthScreenProps) {
                             ) : null}
                         </div>
                     </form>
-                    {mode === "login" && <div className="mt-6 border-t border-[var(--border)] pt-5 text-center">
+                    {mode === "login" && <div className="mt-6 pt-5 text-center">
                         <p className="account-auth-muted text-sm">New to {appName}?</p>
                         <Link href={alternateHref} className="account-auth-dialog-skip mt-3 inline-flex w-full items-center justify-center font-semibold">
                             Create account

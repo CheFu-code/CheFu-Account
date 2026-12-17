@@ -114,10 +114,10 @@ export function EmailVerificationDialog({
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/45 px-4 py-6 backdrop-blur-sm">
-            <div className="w-full max-w-md rounded-xl border border-stone-200 bg-white p-5 text-stone-900 shadow-2xl shadow-stone-900/20 sm:p-9">
+            <div className="w-full max-w-md rounded-xl bg-white p-5 text-stone-900 shadow-2xl shadow-stone-900/20 sm:p-9">
                 <div className="flex items-start justify-between gap-4">
                     <div className="flex items-start gap-3">
-                        <span className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-amber-200 bg-amber-50 text-amber-800">
+                        <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-800">
                             <Mail className="size-5" aria-hidden="true" />
                         </span>
                         <div>
@@ -168,7 +168,7 @@ export function EmailVerificationDialog({
                                     onKeyDown={(event) => keyDown(index, event)}
                                     onPaste={paste}
                                     autoFocus={index === 0}
-                                    className="aspect-square w-full min-w-0 max-w-12 rounded-lg border border-stone-300 text-center text-lg font-semibold outline-none focus:border-amber-700 focus:ring-3 focus:ring-amber-700/15 sm:max-w-14 sm:text-xl"
+                                    className="aspect-square w-full min-w-0 max-w-12 rounded-lg text-center text-lg font-semibold outline-none focus:ring-3 focus:ring-amber-700/15 sm:max-w-14 sm:text-xl"
                                 />
                             ))}
                         </div>

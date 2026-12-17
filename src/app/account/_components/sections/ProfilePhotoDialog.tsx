@@ -23,7 +23,7 @@ export function ProfilePhotoDialog({ currentImageUrl, userName, onSaved, onClose
     function close() { if (!locked.current) onClose(); }
 
     return <dialog ref={dialog} aria-labelledby={titleId} aria-describedby={descriptionId}
-        className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-xl border border-[var(--border)] bg-[var(--bg)] p-6 text-[var(--fg)] shadow-xl backdrop:bg-black/50 backdrop:backdrop-blur-sm"
+        className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-xl bg-[var(--bg)] p-6 text-[var(--fg)] shadow-xl backdrop:bg-black/50 backdrop:backdrop-blur-sm"
         onCancel={event => { event.preventDefault(); close(); }}
         onClick={event => { if (event.target === event.currentTarget) {
             const rect = event.currentTarget.getBoundingClientRect();

@@ -62,7 +62,7 @@ export function ReauthenticationDialog({
             aria-modal="true"
             aria-labelledby="reauth-title"
         >
-            <div className="my-auto max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-5 text-[var(--fg)] shadow-2xl sm:p-7">
+            <div className="my-auto max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-2xl bg-[var(--bg)] p-5 text-[var(--fg)] shadow-2xl sm:p-7">
                 <div className="flex items-start justify-between gap-4">
                     <div className="flex items-start gap-3">
                         <div>
@@ -128,7 +128,7 @@ export function ReauthenticationDialog({
                                             .slice(0, 6),
                                     )
                                 }
-                                className="h-12 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 text-center text-lg font-semibold tracking-[0.35em] text-[var(--fg)] outline-none focus:border-[var(--accent)] focus:ring-3 focus:ring-[var(--accent)]/15"
+                                className="h-12 w-full rounded-xl bg-[var(--surface)] px-4 text-center text-lg font-semibold tracking-[0.35em] text-[var(--fg)] outline-none focus:ring-3 focus:ring-[var(--accent)]/15"
                                 autoComplete="one-time-code"
                                 autoFocus
                             />
@@ -149,7 +149,7 @@ export function ReauthenticationDialog({
                                     onChange={(event) =>
                                         onPasswordChange(event.target.value)
                                     }
-                                    className="h-12 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 pr-12 text-sm text-[var(--fg)] outline-none focus:border-[var(--accent)] focus:ring-3 focus:ring-[var(--accent)]/15"
+                                    className="h-12 w-full rounded-xl bg-[var(--surface)] px-4 pr-12 text-sm text-[var(--fg)] outline-none focus:ring-3 focus:ring-[var(--accent)]/15"
                                     autoComplete="current-password"
                                     autoFocus
                                 />
@@ -202,7 +202,7 @@ export function ReauthenticationDialog({
                                                 event.target.value,
                                             )
                                         }
-                                        className="h-12 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 pr-12 text-sm text-[var(--fg)] outline-none focus:border-[var(--accent)] focus:ring-3 focus:ring-[var(--accent)]/15"
+                                        className="h-12 w-full rounded-xl bg-[var(--surface)] px-4 pr-12 text-sm text-[var(--fg)] outline-none focus:ring-3 focus:ring-[var(--accent)]/15"
                                         autoComplete="new-password"
                                         minLength={8}
                                     />
@@ -256,7 +256,7 @@ export function ReauthenticationDialog({
                                                 event.target.value,
                                             )
                                         }
-                                        className="h-12 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 pr-12 text-sm text-[var(--fg)] outline-none focus:border-[var(--accent)] focus:ring-3 focus:ring-[var(--accent)]/15"
+                                        className="h-12 w-full rounded-xl bg-[var(--surface)] px-4 pr-12 text-sm text-[var(--fg)] outline-none focus:ring-3 focus:ring-[var(--accent)]/15"
                                         autoComplete="new-password"
                                     />
                                     <button

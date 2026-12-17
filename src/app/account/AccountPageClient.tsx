@@ -18,14 +18,14 @@ export function AccountPageClient() {
     if (!account.account) {
         return (
             <section className="account-public-state flex min-h-dvh items-center justify-center px-5">
-                <div className="max-w-md rounded border border-[var(--border)] bg-[var(--surface)] p-7 text-center text-[var(--fg)] shadow-sm">
+                <div className="max-w-md rounded bg-[var(--surface)] p-7 text-center text-[var(--fg)] shadow-sm">
                     <h1 className="text-2xl font-semibold tracking-[-0.03em]">Account unavailable</h1>
                     <p className="mt-2 text-sm leading-6 text-[var(--fg-muted)]">
                         We could not load your account session.
                     </p>
                     <Link
                         href="/login?returnTo=/account"
-                        className="mt-5 inline-flex items-center gap-2 rounded border border-[var(--accent)] bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-[var(--accent-ink)] transition hover:bg-[var(--accent-hover)]"
+                        className="mt-5 inline-flex items-center gap-2 rounded bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-[var(--accent-ink)] transition hover:bg-[var(--accent-hover)]"
                     >
                         Sign in
                         <ArrowRight className="size-4" aria-hidden="true" />

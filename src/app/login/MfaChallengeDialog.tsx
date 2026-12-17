@@ -50,10 +50,10 @@ export function MfaChallengeDialog({
             aria-modal="true"
             aria-labelledby="mfa-challenge-title"
         >
-            <div className="my-auto w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-5 text-[var(--fg)] shadow-2xl sm:p-7">
+            <div className="my-auto w-full max-w-md rounded-2xl bg-[var(--bg)] p-5 text-[var(--fg)] shadow-2xl sm:p-7">
                 <div className="flex items-start justify-between gap-4">
                     <div className="flex items-start gap-3">
-                        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-[var(--accent)]/25 bg-[var(--surface-alt)] text-[var(--accent)]">
+                        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--surface-alt)] text-[var(--accent)]">
                             <ShieldCheck className="size-5" aria-hidden="true" />
                         </span>
                         <div>

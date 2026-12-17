@@ -50,10 +50,10 @@ export function AccountDeletionDialog({
             aria-modal="true"
             aria-labelledby="account-deletion-title"
         >
-            <div className="my-auto w-full max-w-lg rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-5 text-[var(--fg)] shadow-2xl sm:p-7">
+            <div className="my-auto w-full max-w-lg rounded-2xl bg-[var(--bg)] p-5 text-[var(--fg)] shadow-2xl sm:p-7">
                 <div className="flex items-start justify-between gap-4">
                     <div className="flex items-start gap-3">
-                        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-[var(--danger)]/30 bg-[var(--danger-soft)] text-[var(--danger)]">
+                        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--danger-soft)] text-[var(--danger)]">
                             {phase === "complete" ? (
                                 <ShieldAlert className="size-5" aria-hidden="true" />
                             ) : (
@@ -122,7 +122,7 @@ export function AccountDeletionDialog({
                 ) : (
                     <>
                         {phase === "password" ? (
-                            <p className="mt-4 rounded-xl border border-[var(--danger)]/20 bg-[var(--danger-soft)] p-3 text-sm leading-6 text-[var(--danger)]">
+                            <p className="mt-4 rounded-xl bg-[var(--danger-soft)] p-3 text-sm leading-6 text-[var(--danger)]">
                                 Deleting your sign-in removes your access to our services.
                                 Access to some associated content may not be recoverable.
                             </p>
@@ -161,7 +161,7 @@ export function AccountDeletionDialog({
                                             type={showPassword ? "text" : "password"}
                                             value={password}
                                             onChange={(event) => setPassword(event.target.value)}
-                                            className="h-12 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 pr-12 text-sm text-[var(--fg)] outline-none focus:border-[var(--danger)] focus:ring-3 focus:ring-[var(--danger)]/15"
+                                            className="h-12 w-full rounded-xl bg-[var(--surface)] px-4 pr-12 text-sm text-[var(--fg)] outline-none focus:ring-3 focus:ring-[var(--danger)]/15"
                                             autoComplete="current-password"
                                             autoFocus
                                             required
@@ -182,7 +182,7 @@ export function AccountDeletionDialog({
                                     </div>
                                 </label>
                             ) : phase === "mfa-confirm" ? (
-                                <p className="rounded-xl border border-[var(--danger)]/20 bg-[var(--danger-soft)] p-3 text-sm leading-6 text-[var(--fg-muted)]">
+                                <p className="rounded-xl bg-[var(--danger-soft)] p-3 text-sm leading-6 text-[var(--fg-muted)]">
                                     Your authenticator code was verified. Confirm below to
                                     permanently delete the shared sign-in.
                                 </p>
@@ -205,7 +205,7 @@ export function AccountDeletionDialog({
                                         onChange={(event) =>
                                             setCode(event.target.value.replace(/\D/g, "").slice(0, 6))
                                         }
-                                        className="h-12 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 text-center text-lg font-semibold tracking-[0.35em] text-[var(--fg)] outline-none focus:border-[var(--danger)] focus:ring-3 focus:ring-[var(--danger)]/15"
+                                        className="h-12 w-full rounded-xl bg-[var(--surface)] px-4 text-center text-lg font-semibold tracking-[0.35em] text-[var(--fg)] outline-none focus:ring-3 focus:ring-[var(--danger)]/15"
                                         autoComplete="one-time-code"
                                         autoFocus
                                         required
