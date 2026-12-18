@@ -5,7 +5,7 @@
 }
 
 .account-auth-card {
-    
+
     background: var(--bg);
     color: var(--fg);
     box-shadow: 0 12px 36px rgba(15, 23, 42, .06);
@@ -42,7 +42,7 @@
 .account-auth-input::placeholder { color: var(--fg-subtle); }
 .account-auth-input:hover { background: var(--surface-alt); }
 .account-auth-input:focus {
-    
+
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent);
 }
 .account-auth-password-toggle { color: var(--fg-muted); }

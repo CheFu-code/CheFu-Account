@@ -3,5 +3,5 @@
 import { Toaster } from "sonner";
 
 export function ToasterProvider() {
-    return <Toaster richColors position="top-right" />;
+    return <Toaster richColors position="top-right" toastOptions={{ style: { border: 0 } }} />;
 }

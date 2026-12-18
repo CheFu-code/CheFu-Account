@@ -173,8 +173,8 @@ export function AccountChooser({
                             <div
                                 key={`${account.slot ?? "active"}:${account.email}`}
                                 className={`flex items-center rounded-lg transition-colors ${pending
-                                    ? " bg-[var(--accent)]/5"
-                                    : ""}`}
+                                    ? "bg-[var(--accent)]/10"
+                                    : "bg-[var(--surface)]"}`}
                             >
                                 <button
                                     key={`${account.slot ?? "active"}:${account.email}`}
@@ -222,7 +222,7 @@ export function AccountChooser({
                     type="button"
                     onClick={() => { if (!actionLock.current) onAddAccount(); }}
                     disabled={isSwitching}
-                    className="mt-5 h-11 w-full rounded-lg px-4 text-sm font-semibold text-[var(--fg)] disabled:opacity-60"
+                    className="mt-5 h-11 w-full rounded-lg bg-[var(--surface-alt)] px-4 text-sm font-semibold text-[var(--fg)] hover:bg-[var(--surface)] disabled:opacity-60"
                 >
                     {accounts.length ? "Sign in with another account" : "Sign in"}
                 </button>

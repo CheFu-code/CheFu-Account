@@ -168,7 +168,7 @@ export function EmailVerificationDialog({
                                     onKeyDown={(event) => keyDown(index, event)}
                                     onPaste={paste}
                                     autoFocus={index === 0}
-                                    className="aspect-square w-full min-w-0 max-w-12 rounded-lg text-center text-lg font-semibold outline-none focus:ring-3 focus:ring-amber-700/15 sm:max-w-14 sm:text-xl"
+                                    className="aspect-square w-full min-w-0 max-w-12 rounded-lg bg-stone-100 text-center text-lg font-semibold outline-none focus:ring-3 focus:ring-amber-700/15 sm:max-w-14 sm:text-xl"
                                 />
                             ))}
                         </div>

@@ -76,7 +76,7 @@ export function SavedAccountRemovalDialog({
             onClick={(event) => {
                 if (event.target === event.currentTarget) onCancel();
             }}
-            className="m-auto w-[calc(100%-2rem)] max-w-md bg-transparent p-0 text-[var(--fg)] backdrop:bg-black/60"
+            className="m-auto w-[calc(100%-2rem)] max-w-md border-0 bg-transparent p-0 text-[var(--fg)] backdrop:bg-black/60"
         >
             <div className="rounded-xl bg-[var(--bg)] p-6 shadow-xl">
                 <h2 id={titleId} className="text-lg font-semibold">
@@ -98,7 +98,7 @@ export function SavedAccountRemovalDialog({
                     <button
                         type="button"
                         onClick={onCancel}
-                        className="min-h-11 rounded-lg px-4 text-sm font-medium"
+                        className="min-h-11 rounded-lg bg-[var(--surface)] px-4 text-sm font-medium hover:bg-[var(--surface-alt)]"
                     >
                         Cancel
                     </button>

@@ -42,7 +42,7 @@
 
 .account-signout-button:hover:not(:disabled) {
     color: var(--danger);
-    
+
     background: var(--surface-alt);
 }
 
@@ -71,11 +71,11 @@
 .account-helper { margin-top: 3px; color: var(--fg-muted); font-size: 12px; }
 .account-eyebrow { color: var(--fg-muted); font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
 .account-button { display: inline-flex; height: 36px; align-items: center; justify-content: center; border: 0; border-radius: var(--r); padding: 0 13px; font-size: 13px; font-weight: 500; cursor: pointer; }
-.account-button-primary {  color: var(--accent-fg); background: var(--accent); }
+.account-button-primary { color: var(--accent-fg); background: var(--accent); }
 .account-button-primary:hover { background: var(--accent-hover); }
 .account-button-secondary { color: var(--fg-2); background: var(--surface-alt); }
 .account-button-secondary:hover:not(:disabled) { background: color-mix(in srgb, var(--fg) 10%, var(--surface)); }
-.account-button-tertiary {  color: var(--fg-muted); background: transparent; }
+.account-button-tertiary { color: var(--fg-muted); background: transparent; }
 .account-button-danger { color: var(--danger); background: var(--danger-soft); }
 .account-button-danger:hover { background: color-mix(in srgb, var(--danger) 18%, var(--bg)); }
 .account-button:disabled { cursor: not-allowed; opacity: .6; }
@@ -89,7 +89,7 @@
     font-size: 13px;
 }
 .account-status { border: 0; border-radius: var(--r); padding: 4px 8px; color: var(--fg-muted); font-size: 12px; }
-.account-status-success {  color: var(--success); background: var(--success-bg); }
+.account-status-success { color: var(--success); background: var(--success-bg); }
 .account-toggle { position: relative; display: inline-block; width: 36px; height: 20px; border-radius: 10px; background: var(--border-strong); transition: background .15s; }
 .account-toggle span { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: white; transition: left .15s; }
 .account-toggle-on { background: var(--accent); }
@@ -190,12 +190,12 @@
 .account-main button[class*="rounded-2xl"],
 .account-main button[class*="rounded-xl"] {
     border-radius: var(--r);
-    transition: background-color .15s ease, border-color .15s ease, color .15s ease, opacity .15s ease;
+    transition: background-color .15s ease, color .15s ease, opacity .15s ease;
 }
 .account-main button[class*="bg-white/"],
 .account-main button[class*="bg-black/"] {
     background: var(--surface) !important;
-    
+
     color: var(--fg-2) !important;
 }
 .account-main button[class*="text-[#d7d0c5]"],
@@ -205,19 +205,18 @@
 .account-main button[class*="bg-[#e5ad5b]"],
 .account-main button[class*="bg-[#f4f0e8]"] {
     background: var(--accent) !important;
-    
+
     color: var(--accent-ink) !important;
 }
 .account-main button[class*="hover:bg-[#ffd18a]"]:hover,
 .account-main button[class*="bg-[#e5ad5b]"]:hover {
     background: var(--accent-hover) !important;
 }
-.account-main button[class*="border-red-"],
 .account-main button[class*="text-red-"] {
-    
+
     color: var(--danger) !important;
 }
-.account-main button[class*="border-red-"]:hover {
+.account-main button[class*="text-red-"]:hover {
     background: var(--danger-soft) !important;
 }
 .account-main button:disabled { cursor: not-allowed; opacity: .6; }
@@ -233,7 +232,7 @@
 /* Existing functional account sections use utility classes; normalize their
    containers and actions to the same account UI shell without changing behavior. */
 .account-main .rounded-4xl,
-.account-main .rounded-\[2rem\] { border-radius: var(--r);  background: var(--bg); box-shadow: none; }
+.account-main .rounded-\[2rem\] { border-radius: var(--r); background: var(--bg); box-shadow: none; }
 .account-main .rounded-2xl { border-radius: var(--r); }
 .account-main .bg-\[\#e5ad5b\] { background: var(--accent); color: var(--accent-fg); }
 .account-main .text-\[\#ffd18a\],
@@ -269,14 +268,13 @@
 [data-theme="dark"] .account-main textarea {
     background-color: var(--surface) !important;
     color: var(--fg) !important;
-    
+
 }
 
 [data-theme="dark"] .account-main option {
     background-color: var(--surface);
     color: var(--fg);
 }
-
 
 /* Filled controls and quiet surfaces replace decorative outlines. */
 .account-input {
