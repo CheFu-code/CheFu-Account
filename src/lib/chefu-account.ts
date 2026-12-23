@@ -88,7 +88,7 @@ export function preserveAuthParams(
 ) {
     const nextParams = new URLSearchParams();
 
-    for (const key of ["app", "returnTo", "next", "prompt", "flow_id"]) {
+    for (const key of ["app", "returnTo", "next", "prompt"]) {
         const value = params.get(key);
         if (value) nextParams.set(key, value);
     }
@@ -336,13 +336,14 @@ export async function clearCurrentChefuAccountSession() {
     }
 }
 
-export async function listChefuAccountSessions(appId: ChefuAppId): Promise<AccountSession[]> {
-    return shareAuthRead(`accounts:${appId}`, async signal => {
+export async function listChefuAccountSessions(appId: ChefuAppId, timeoutMs = 3_000): Promise<AccountSession[]> {
+    return shareAuthRead(`accounts:${appId}:${timeoutMs}`, async signal => {
         const controller = new AbortController();
         const abort = () => controller.abort();
         signal.addEventListener("abort", abort, { once: true });
         if (signal.aborted) controller.abort();
-        const timer = setTimeout(abort, 3000);
+        let timedOut = false;
+        const timer = setTimeout(() => { timedOut = true; abort(); }, timeoutMs);
         try {
             const response = await fetch(apiUrl("/auth/accounts"), {
                 credentials: "include", cache: "no-store", signal: controller.signal,
@@ -358,6 +359,11 @@ export async function listChefuAccountSessions(appId: ChefuAppId): Promise<Accou
                 throw new Error("The account list response was invalid.");
             }
             return result.accounts;
+        } catch (error) {
+            if (timedOut && !signal.aborted) {
+                throw new Error("Timed out while loading your saved accounts. Please try again.");
+            }
+            throw error;
         } finally {
             clearTimeout(timer);
             signal.removeEventListener("abort", abort);

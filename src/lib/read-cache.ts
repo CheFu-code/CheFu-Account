@@ -26,6 +26,10 @@ export class ReadCache {
         });
       entry = { controller, promise };
       this.entries.set(key, entry);
+      // Keep successful reads; a transient failure must permit an explicit retry.
+      void promise.catch(() => {
+        if (this.entries.get(key)?.promise === promise) this.entries.delete(key);
+      });
     }
     return this.subscribe(entry.promise as Promise<T>, signal);
   }

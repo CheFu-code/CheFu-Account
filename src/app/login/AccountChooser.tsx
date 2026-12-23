@@ -12,6 +12,7 @@ import {
 } from "../../lib/chefu-account";
 import { removeSavedAccount } from "../../lib/saved-accounts";
 import { AccountChooserSkeleton } from "./AccountChooserSkeleton";
+import { AuthLogo } from "../_components/AuthLogo";
 import {
     SavedAccountAvatar,
     SavedAccountRemoveButton,
@@ -133,6 +134,7 @@ export function AccountChooser({
     return (
         <main className="account-auth-screen flex min-h-dvh flex-col items-center justify-center px-4 py-12">
             <section className="account-auth-card w-full max-w-105 rounded-xl p-7 shadow-sm sm:p-9">
+                <AuthLogo />
                 <h1 className="text-2xl font-semibold tracking-tight">
                     {isLoading ? "Continue to sign in" : accounts.length ? "Choose an account" : "Sign in or create an account"}
                 </h1>

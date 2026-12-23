@@ -9,9 +9,9 @@ export function TrustedBrowserChoice({ email, checked, onChange, disabled }: {
     onChange: (checked: boolean) => void;
     disabled: boolean;
 }) {
-    const { checking, trusted } = useTrustedBrowser(email);
+    const { checking, trusted, available } = useTrustedBrowser(email);
     useEffect(() => { onChange(false); }, [email, onChange]);
-    if (checking || trusted) return null;
+    if (checking || trusted || !available) return null;
     return (
         <label className="account-auth-trust-device flex items-start gap-2.5 text-sm">
             <input

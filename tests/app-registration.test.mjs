@@ -38,13 +38,13 @@ test('middleware discards caller policy headers, uses verified registry data, an
   const NextResponse = {
     json: (body, init) => ({ body, status: init.status }),
     next: init => ({ request: init.request, headers: new Headers(), status: 200 }),
-    redirect: () => assert.fail('A valid flow ID should not redirect'),
+    redirect: () => assert.fail('Auth entry should not redirect'),
   };
   const { middleware } = load('middleware.ts', {
     'next/server': { NextResponse }, './lib/redirect-policy': redirectPolicy,
     './lib/load-app-policy': { loadAppPolicy: async id => { assert.equal(id, policy.id); if (unavailable) throw new Error('Offline'); return activePolicy; } },
   }, { crypto: webcrypto, btoa: value => Buffer.from(value, 'binary').toString('base64') });
-  const request = app => ({ nextUrl: new URL(`https://myaccount.chefu.co.za/login?app=${app}&flow_id=${'a'.repeat(32)}&returnTo=${encodeURIComponent(app === 'admin' ? 'https://admin.chefu.co.za/' : 'https://new.example.test/')}`), headers: new Headers({ 'x-chefu-app-policy': JSON.stringify({ ...policy, origins: ['https://attacker.test'] }) }) });
+  const request = app => ({ nextUrl: new URL(`https://myaccount.chefu.co.za/login?app=${app}&returnTo=${encodeURIComponent(app === 'admin' ? 'https://admin.chefu.co.za/' : 'https://new.example.test/')}`), headers: new Headers({ 'x-chefu-app-policy': JSON.stringify({ ...policy, origins: ['https://attacker.test'] }) }) });
   const registered = await middleware(request(policy.id));
   assert.equal(registered.status, 200);
   assert.deepEqual(JSON.parse(registered.request.headers.get('x-chefu-app-policy')), policy);
@@ -54,4 +54,56 @@ test('middleware discards caller policy headers, uses verified registry data, an
   assert.equal((await middleware(request(policy.id))).status, 400);
   unavailable = true;
   assert.equal((await middleware(request(policy.id))).status, 503);
+});
+
+test('auth pages accept direct and legacy links without redirects while retaining CSP and redirect checks', async () => {
+  const NextResponse = {
+    json: (body, init) => ({ body, status: init.status }),
+    next: init => ({ request: init.request, headers: new Headers(), status: 200 }),
+    redirect: () => assert.fail('Navigation markers must not cause redirects'),
+  };
+  const { middleware } = load('middleware.ts', {
+    'next/server': { NextResponse }, './lib/redirect-policy': load('lib/redirect-policy.ts'),
+    './lib/load-app-policy': { loadAppPolicy: () => assert.fail('Built-in entry must not read the registry') },
+  }, { crypto: webcrypto, btoa: value => Buffer.from(value, 'binary').toString('base64') });
+  const nonces = new Set();
+  for (const path of ['/login', '/register', '/forgot-password']) {
+    for (const marker of ['', `&flow_id=${'a'.repeat(32)}`, '&flow_id=old-value', '&flow_id=one&flow_id=two']) {
+      const nextUrl = new URL(`https://myaccount.chefu.co.za${path}?returnTo=%2Faccount&prompt=select_account${marker}`);
+      const original = nextUrl.href;
+      const response = await middleware({ nextUrl, headers: new Headers() });
+      assert.equal(response.status, 200);
+      assert.equal(response.headers.has('location'), false);
+      assert.equal(nextUrl.href, original);
+      const nonce = response.request.headers.get('x-nonce');
+      assert.match(nonce, /^[A-Za-z0-9+/]{22}==$/);
+      nonces.add(nonce);
+      assert.ok(response.headers.get('Content-Security-Policy').includes(`'nonce-${nonce}'`));
+      assert.equal(response.request.headers.get('Content-Security-Policy'), response.headers.get('Content-Security-Policy'));
+      assert.equal(response.headers.get('X-Frame-Options'), 'DENY');
+      assert.equal(response.headers.get('X-Content-Type-Options'), 'nosniff');
+      assert.ok(response.headers.get('x-request-id'));
+      const invalid = new URL(nextUrl);
+      invalid.searchParams.set('returnTo', 'https://attacker.test/');
+      assert.equal((await middleware({ nextUrl: invalid, headers: new Headers() })).status, 400);
+    }
+  }
+  assert.equal(nonces.size, 12);
+});
+
+test('auth navigation drops legacy flow IDs and preserves the complete OAuth return target', () => {
+  const { preserveAuthParams } = load('lib/chefu-account.ts', {
+    './redirect-policy': {}, './auth-reads': {}, './recaptcha': {},
+    './registration-metadata': {}, './registration-acquisition': {},
+  });
+  const returnTo = 'https://api.chefu.co.za/oauth/authorize?client_id=cloudence-mobile&state=original-state&nonce=original-nonce&code_challenge=original-challenge&code_challenge_method=S256';
+  const expected = { app: 'cloudence', returnTo, next: '/account', prompt: 'select_account' };
+  const params = new URLSearchParams({ ...expected, flow_id: 'legacy-value' });
+  for (const path of ['/login', '/register', '/forgot-password']) {
+    const url = new URL(preserveAuthParams(path, params), 'https://myaccount.chefu.co.za');
+    assert.equal(url.pathname, path);
+    assert.deepEqual(Object.fromEntries(url.searchParams), expected);
+    assert.equal(preserveAuthParams(path, new URLSearchParams()), path);
+  }
+  assert.equal(params.get('flow_id'), 'legacy-value');
 });

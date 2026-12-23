@@ -16,24 +16,26 @@ function load(file, dependencies, globals = {}) {
   return loaded.exports;
 }
 
-test('the trust checkbox is hidden while checking and for trusted browsers; untrusted browsers can opt in', () => {
-  let status = { checking: true, trusted: false };
+test('the trust checkbox appears only after the server confirms the browser is untrusted', () => {
+  let status = { checking: true, trusted: false, available: false };
   const { TrustedBrowserChoice } = load('app/login/TrustedBrowserChoice.tsx', {
     react: { useEffect() {} }, 'react/jsx-runtime': jsx,
     './useTrustedBrowser': { useTrustedBrowser: () => status },
   });
   const props = { email: 'alice@example.test', checked: false, onChange() {}, disabled: false };
   assert.equal(TrustedBrowserChoice(props), null);
-  status = { checking: false, trusted: true };
+  status = { checking: false, trusted: true, available: true };
   assert.equal(TrustedBrowserChoice(props), null);
-  status = { checking: false, trusted: false };
+  status = { checking: false, trusted: false, available: false };
+  assert.equal(TrustedBrowserChoice(props), null, 'an unavailable status must not ask a trusted browser again');
+  status = { checking: false, trusted: false, available: true };
   const markup = renderToStaticMarkup(TrustedBrowserChoice(props));
   assert.match(markup, /Trust this browser for 90 days/);
   assert.match(markup, /type="checkbox"/);
   assert.match(renderToStaticMarkup(TrustedBrowserChoice({ ...props, disabled: true })), /disabled/);
 });
 
-test('stale status responses cannot hide the checkbox for another account; failed checks allow opting in', async () => {
+test('stale status responses cannot hide another account choice and failed checks remain unknown', async () => {
   let state = null;
   let oldDependencies;
   let cleanup;
@@ -82,6 +84,7 @@ test('stale status responses cannot hide the checkbox for another account; faile
   const result = useTrustedBrowser('carol@example.test');
   assert.equal(result.checking, false);
   assert.equal(result.trusted, false);
+  assert.equal(result.available, false);
   cleanup?.();
 });
 
@@ -149,9 +152,30 @@ test('HTTP 429 backs off across different emails without blocking the sign-in fo
   assert.equal(hook.requests.length, 1);
   assert.equal(hook.render('bob@example.test').checking, false);
   assert.equal(hook.render('bob@example.test').trusted, false);
+  assert.equal(hook.render('bob@example.test').available, false);
   hook.advance(60_001);
   hook.response({ ok: true, status: 200, json: async () => ({ trusted: false }) });
   hook.render('carol@example.test'); await hook.tick();
   assert.equal(hook.requests.length, 2);
+  assert.equal(hook.render('carol@example.test').available, true);
+  assert.equal(hook.render('carol@example.test').trusted, false);
   hook.stop();
+});
+
+test('server errors and malformed successful replies cannot make the trust option reappear', async () => {
+  for (const response of [
+    { ok: false, status: 503, json: async () => ({ trusted: false }) },
+    { ok: true, status: 200, json: async () => ({}) },
+    { ok: true, status: 200, json: async () => ({ trusted: 'false' }) },
+  ]) {
+    const hook = limitedHook();
+    hook.response(response);
+    hook.render('alice@example.test'); await hook.tick();
+    const status = hook.render('alice@example.test');
+    assert.equal(status.checking, false);
+    assert.equal(status.trusted, false);
+    assert.equal(status.available, false);
+    assert.equal(hook.requests.length, 1, 'status failures do not cause automatic retries');
+    hook.stop();
+  }
 });

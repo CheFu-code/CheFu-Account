@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { modeCopy } from "../constants/auth";
 import { TrustedBrowserChoice } from "../login/TrustedBrowserChoice";
+import { AuthLogo } from "./AuthLogo";
 
 const inputClass = "account-auth-input";
 
@@ -16,13 +17,15 @@ export function AccountAuthScreen(props: AccountAuthScreenProps) {
     const { alternateHref, appName, email, isSubmitting, mode, onSubmit, setEmail } = props;
     const [showPassword, setShowPassword] = useState(false);
     const copy = modeCopy[mode];
+    const isRegister = mode === "register";
     const showPasskey = mode === "login" && Boolean(props.onPasskeyClick);
 
     return (
         <main className="account-auth-screen flex min-h-dvh flex-col px-2 sm:px-4">
-            <div className="flex flex-1 flex-col items-center justify-center py-6 sm:py-12">
-                <div className="account-auth-card w-full rounded-xl p-4 shadow-sm sm:max-w-105 sm:p-9">
-                    <h1 className="text-2xl font-semibold tracking-tight">{copy.eyebrow}</h1>
+            <div className={`flex flex-1 flex-col items-center justify-center ${isRegister ? "py-4 sm:py-8" : "py-6 sm:py-12"}`}>
+                <div className={`account-auth-card w-full rounded-xl p-4 shadow-sm sm:max-w-105 ${isRegister ? "sm:p-6" : "sm:p-9"}`}>
+                    <AuthLogo compact={isRegister} />
+                    <h1 className={`${isRegister ? "text-xl" : "text-2xl"} font-semibold tracking-tight`}>{copy.eyebrow}</h1>
                     <p className="account-auth-muted mt-1.5 text-sm">Continue to {appName}</p>
 
                     {props.onReturnToPicker && (
@@ -36,7 +39,7 @@ export function AccountAuthScreen(props: AccountAuthScreenProps) {
                     <form
                         onSubmit={onSubmit}
                         autoComplete={mode === "register" ? "off" : undefined}
-                        className="mt-6 space-y-4 sm:mt-8 sm:space-y-5"
+                        className={isRegister ? "mt-5 space-y-4" : "mt-6 space-y-4 sm:mt-8 sm:space-y-5"}
                     >
                         {mode === "register" ? (
                             <div className="grid grid-cols-2 gap-2 sm:gap-3">
@@ -49,7 +52,7 @@ export function AccountAuthScreen(props: AccountAuthScreenProps) {
                                         type="text"
                                         value={props.firstName}
                                         onChange={(event) => props.setFirstName(event.target.value)}
-                                        placeholder="First name"
+                                        placeholder="John"
                                         className={`${inputClass} min-w-0`}
                                         autoComplete={mode === "register" ? "off" : "given-name"}
                                         autoFocus
@@ -64,7 +67,7 @@ export function AccountAuthScreen(props: AccountAuthScreenProps) {
                                         type="text"
                                         value={props.lastName}
                                         onChange={(event) => props.setLastName(event.target.value)}
-                                        placeholder="Last name"
+                                        placeholder="Doe"
                                         className={`${inputClass} min-w-0`}
                                         autoComplete={mode === "register" ? "off" : "family-name"}
                                     />
@@ -122,7 +125,7 @@ export function AccountAuthScreen(props: AccountAuthScreenProps) {
                                     </button>
                                 </div>
                                 {mode === "register" ? (
-                                    <p className="account-auth-muted mt-3 text-center text-xs leading-5">
+                                    <p className="account-auth-muted mt-2 text-center text-xs leading-4">
                                         By creating an account, you agree to our{" "}
                                         <Link href="https://chefu.co.za/terms" target="_blank" rel="noopener noreferrer" className={linkClass}>
                                             Terms of Service
@@ -150,7 +153,7 @@ export function AccountAuthScreen(props: AccountAuthScreenProps) {
                             <button
                                 type="submit"
                                 disabled={isSubmitting || props.isPasskeySubmitting}
-                                className="account-auth-submit inline-flex min-h-12 min-w-0 items-center justify-center gap-2 rounded-lg px-2 py-2.5 text-sm font-medium leading-5 transition focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                                className={`account-auth-submit inline-flex ${isRegister ? "min-h-11" : "min-h-12"} min-w-0 items-center justify-center gap-2 rounded-lg px-2 py-2.5 text-sm font-medium leading-5 transition focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60`}
                             >
                                 {isSubmitting ? <Loader2 className="size-4 shrink-0 animate-spin" aria-hidden="true" /> : null}
                                 {isSubmitting ? copy.submitting : copy.buttonIdle}
@@ -182,7 +185,7 @@ export function AccountAuthScreen(props: AccountAuthScreenProps) {
                     </div>}
                 </div>
 
-                {mode !== "login" && <p className="account-auth-muted mt-6 text-sm">
+                {mode !== "login" && <p className={`account-auth-muted ${isRegister ? "mt-4" : "mt-6"} text-sm`}>
                     {copy.alternateLead}{" "}
                     <Link href={alternateHref} className={linkClass}>
                         {copy.alternateAction}
@@ -190,7 +193,7 @@ export function AccountAuthScreen(props: AccountAuthScreenProps) {
                 </p>}
             </div>
 
-            <footer className="account-auth-footer flex justify-center gap-5 pb-6 text-xs">
+            <footer className={`account-auth-footer flex justify-center gap-5 ${isRegister ? "pb-4" : "pb-6"} text-xs`}>
                 <Link target="_blank" rel="noopener noreferrer" href="https://chefu.co.za/privacy">Privacy</Link>
                 <Link target="_blank" rel="noopener noreferrer" href="https://chefu.co.za/terms">Terms</Link>
                 <Link target="_blank" rel="noopener noreferrer" href="https://chefu.co.za/contact">Contact</Link>

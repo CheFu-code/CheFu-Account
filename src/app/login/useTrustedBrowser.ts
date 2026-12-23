@@ -6,8 +6,8 @@ import { apiUrl } from "@/lib/chefu-account";
 export function useTrustedBrowser(email: string) {
     const normalizedEmail = email.trim().toLowerCase();
     const validEmail = !normalizedEmail || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail);
-    const [result, setResult] = useState<{ email: string; trusted: boolean } | null>(null);
-    const budget = useRef({ next: 0, blockedUntil: 0, windowEnds: 0, count: 0, cache: new Map<string, { trusted: boolean; until: number }>() });
+    const [result, setResult] = useState<{ email: string; trusted: boolean | null } | null>(null);
+    const budget = useRef({ next: 0, blockedUntil: 0, windowEnds: 0, count: 0, cache: new Map<string, { trusted: boolean | null; until: number }>() });
 
     useEffect(() => {
         if (!validEmail) return;
@@ -24,7 +24,7 @@ export function useTrustedBrowser(email: string) {
             }
             if (now >= limits.windowEnds) { limits.windowEnds = now + 60_000; limits.count = 0; }
             if (now < limits.blockedUntil || limits.count >= 6) {
-                setResult({ email: normalizedEmail, trusted: false });
+                setResult({ email: normalizedEmail, trusted: null });
                 return;
             }
             if (now < limits.next) return;
@@ -50,9 +50,9 @@ export function useTrustedBrowser(email: string) {
                         const retry = Number(body.retryAfterSeconds);
                         limits.blockedUntil = Date.now() + (Number.isFinite(retry) ? Math.max(5, Math.min(300, retry)) : 60) * 1000;
                     } else if (!response.ok) limits.blockedUntil = Date.now() + 15_000;
-                    const trusted = response.ok && body.trusted === true;
+                    const trusted = response.ok && typeof body.trusted === "boolean" ? body.trusted : null;
                     limits.cache.delete(normalizedEmail);
-                    limits.cache.set(normalizedEmail, { trusted, until: Date.now() + (response.ok ? 30_000 : 5000) });
+                    limits.cache.set(normalizedEmail, { trusted, until: Date.now() + (trusted === null ? 5000 : 30_000) });
                     while (limits.cache.size > 8) {
                         const oldest = limits.cache.keys().next().value;
                         if (oldest === undefined) break;
@@ -62,10 +62,10 @@ export function useTrustedBrowser(email: string) {
                 }
             } catch {
                 // An unavailable status endpoint must not prevent sign-in or
-                // falsely claim that the browser has already been trusted.
+                // falsely label the browser as trusted or untrusted.
                 if (active && controller === request) {
                     limits.blockedUntil = Date.now() + 15_000;
-                    setResult({ email: normalizedEmail, trusted: false });
+                    setResult({ email: normalizedEmail, trusted: null });
                 }
             } finally {
                 if (controller === request) clearTimeout(timeout);
@@ -84,6 +84,7 @@ export function useTrustedBrowser(email: string) {
 
     return {
         checking: !validEmail || result?.email !== normalizedEmail,
-        trusted: result?.email === normalizedEmail && result.trusted,
+        trusted: result?.email === normalizedEmail && result.trusted === true,
+        available: result?.email === normalizedEmail && result.trusted !== null,
     };
 }

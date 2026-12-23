@@ -14,7 +14,7 @@ import { useAccountLoad } from "./useAccountLoad";
 import { useProfileSave } from "./useProfileSave";
 import { readAccountSessions } from "../../../lib/account-data-api";
 import { subscribePageInvalidation } from "../../../lib/account-page-cache";
-import { authMutationFetch } from "../../../lib/auth-reads";
+import { authMutationFetch, SupersededAuthReadError } from "../../../lib/auth-reads";
 import type {
     AccountResponse,
     EmailPreferences,
@@ -67,7 +67,7 @@ export function useAccountController() {
         account, appId, activeSection, privacy, onSaved: hydrateAccount, isDevPreview,
     });
 
-    const accountsQuery = useQuery({
+    const { data: accountSessions, error: accountsError, refetch: retryAccounts } = useQuery({
         queryKey: ["account-sessions", appId, account?.user.uid],
         queryFn: () => readAccountSessions(appId),
         enabled: Boolean(account) && !isDevPreview,
@@ -78,25 +78,23 @@ export function useAccountController() {
 
     useEffect(() => {
         if (!account || isDevPreview) return;
-        if (!accountsQuery.error) return;
-        toast.error("Unable to load your other accounts.", {
-            description:
-                accountsQuery.error instanceof Error
-                    ? accountsQuery.error.message
-                    : "Please refresh and try again.",
+        if (!accountsError || accountsError instanceof SupersededAuthReadError || accountsError.name === "AbortError") return;
+        toast.error("We couldn't load your other accounts.", {
+            description: "You can keep using this account.",
+            action: { label: "Retry", onClick: () => { void retryAccounts(); } },
         });
-    }, [account, accountsQuery.error]);
+    }, [account, accountsError, retryAccounts]);
 
     const accounts = useMemo(() => {
         if (!account) return [];
-        if (!accountsQuery.data) {
+        if (!accountSessions) {
             return [{
                 slot: null,
                 email: account.user.email,
                 active: true,
             }];
         }
-        return accountsQuery.data.map((session) =>
+        return accountSessions.map((session) =>
             session.active
                 ? {
                     ...session,
@@ -105,7 +103,7 @@ export function useAccountController() {
                 }
                 : session,
         );
-    }, [account, accountsQuery.data]);
+    }, [account, accountSessions]);
 
     async function switchAccount(slot: number) {
         setIsSwitchingAccount(true);

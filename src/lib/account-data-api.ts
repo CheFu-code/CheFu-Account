@@ -20,5 +20,6 @@ export async function readAccountData<T>(path: string, appId = "root", refresh =
 // Login's account chooser stays fresh; only the authenticated account page
 // persists this display list, after /auth/me has validated its UID.
 export function readAccountSessions(appId: ChefuAppId) {
-    return readAccountPageData(`${appId}:/auth/accounts`, () => listChefuAccountSessions(appId));
+    // Unlike login's optional chooser, this page can wait for a slow account list.
+    return readAccountPageData(`${appId}:/auth/accounts`, () => listChefuAccountSessions(appId, 15_000));
 }

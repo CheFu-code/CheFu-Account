@@ -43,6 +43,9 @@ verification, and app redirect-policy checks still contact the server when neede
 Login's saved-account chooser remains fresh; its authenticated Account-page display
 list is cached. Trusted-browser checks run on initial load or email input changes,
 with their existing coalescing/budget, and no longer refetch on window focus.
+The trust checkbox appears only after a successful status response confirms
+`trusted: false`. Failed, throttled, or malformed checks remain unknown and do
+not prompt an already trusted browser again; sign-in still checks trust afresh.
 
 Passwords, tokens, recovery codes, authenticator setup secrets/QR data, WebAuthn
 challenges, and form drafts are excluded from persistence. Mutations always reach
