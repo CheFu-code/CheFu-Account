@@ -22,6 +22,10 @@ const AUTH_REDIRECT_PATHS = new Set([
 ]);
 
 export async function middleware(request: NextRequest) {
+    // The credential-bearing mobile callback owns its stricter CSP, referrer
+    // and cache headers. Do not replace them with the normal Account headers.
+    if (request.nextUrl.pathname === "/sso-callback") return NextResponse.next();
+
     const app = request.nextUrl.searchParams.get('app')?.trim().toLowerCase();
     let policy = null;
     if (app && !isKnownChefuAppParam(app)) {

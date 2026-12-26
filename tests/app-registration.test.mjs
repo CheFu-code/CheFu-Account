@@ -107,3 +107,15 @@ test('auth navigation drops legacy flow IDs and preserves the complete OAuth ret
   }
   assert.equal(params.get('flow_id'), 'legacy-value');
 });
+
+test('mobile callbacks keep their own strict response headers without registry reads', async () => {
+  const response = { headers: new Headers({ 'Content-Security-Policy': "default-src 'none'", 'Referrer-Policy': 'no-referrer' }) };
+  const { middleware } = load('middleware.ts', {
+    'next/server': { NextResponse: { next: () => response } },
+    './lib/redirect-policy': {},
+    './lib/load-app-policy': { loadAppPolicy: () => assert.fail('Callbacks must not look up accounts or apps') },
+  });
+  assert.equal(await middleware({ nextUrl: new URL('https://myaccount.chefu.co.za/sso-callback?app=unknown') }), response);
+  assert.equal(response.headers.get('Content-Security-Policy'), "default-src 'none'");
+  assert.equal(response.headers.get('Referrer-Policy'), 'no-referrer');
+});
