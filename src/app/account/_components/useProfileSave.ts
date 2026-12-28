@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
-import { toast } from "sonner";
+import { toast } from "../../../lib/toast";
 import { patchAccountProfile, type AccountProfileUpdate, type PersonalInfoUpdate } from "../../../lib/account-profile";
 import type { ChefuAppId } from "../../../lib/chefu-account";
 import type { AccountResponse, PrivacyPreferences } from "./account-types";

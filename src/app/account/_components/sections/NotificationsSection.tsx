@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { toast } from "sonner";
+import { toast } from "../../../../lib/toast";
 import { authMutationFetch } from "../../../../lib/auth-reads";
 import { apiUrl, type ChefuAppId } from "../../../../lib/chefu-account";
 import type { AccountResponse, EmailPreferences } from "../account-types";

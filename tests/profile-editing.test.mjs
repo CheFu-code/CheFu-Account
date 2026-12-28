@@ -175,7 +175,7 @@ test("notification controls update immediately, confirm saves, and roll back wit
     let preferences = { security: false, activity: false, general: false, promotions: false, companyNews: false, newsletters: false };
     const { NotificationsSection } = load("app/account/_components/sections/NotificationsSection.tsx", {
         react: harness.react,
-        sonner: { toast: {
+        "../../../../lib/toast": { toast: {
             success: message => notifications.push({ type: "success", message }),
             error: (message, options) => notifications.push({ type: "error", message, ...options }),
         } },

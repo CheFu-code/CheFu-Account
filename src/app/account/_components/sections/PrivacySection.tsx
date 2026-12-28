@@ -2,7 +2,7 @@
 
 import { Link2, Loader2, ShieldCheck } from "lucide-react";
 import { useMemo, useState } from "react";
-import { toast } from "sonner";
+import { toast } from "../../../../lib/toast";
 import { connectedApps } from "../account-data";
 import { SaveButton, SectionCard, ToggleRow } from "../AccountControls";
 import type { AccountSettingsFormProps } from "../account-form-types";

@@ -10,10 +10,6 @@ import { AcquisitionCapture } from "./_components/AcquisitionCapture";
 import "./globals.css";
 import { RegisteredAppGate } from './_components/RegisteredAppGate';
 import type { RuntimeAppPolicy } from '../lib/redirect-policy';
-import { Geist } from "next/font/google";
-import { cn } from "@/lib/utils";
-
-const geist = Geist({subsets:['latin'],variable:'--font-geist-sans'});
 
 const appUrl =
     process.env.NEXT_PUBLIC_ACCOUNT_APP_URL || "https://myaccount.chefu.co.za";
@@ -89,7 +85,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     const policy = JSON.parse(requestHeaders.get('x-chefu-app-policy') || 'null') as RuntimeAppPolicy | null;
 
     return (
-        <html lang="en" suppressHydrationWarning className={cn("font-sans", geist.variable)}>
+        <html lang="en" suppressHydrationWarning>
             <head>
                 {/* DNS/TLS handshake can begin before the browser's first auth fetch. */}
                 <link rel="preconnect" href={apiOrigin} crossOrigin="anonymous" />

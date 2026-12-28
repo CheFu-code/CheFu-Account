@@ -27,7 +27,6 @@ function load(file, dependencies, globals = {}) {
             if (name === './AuthLogo' || name === '../_components/AuthLogo') return { AuthLogo: () => null };
             if (name === './registration-acquisition') return { clearAcquisitionSource() {} };
             if (name === './registration-metadata') return {};
-            if (name === 'sonner') return { toast: { success() {}, error() {} } };
             assert.ok(name in dependencies, name);
             return dependencies[name];
         },

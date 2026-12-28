@@ -140,7 +140,7 @@ function ControllerFixture(error) {
             useRouter: () => ({}), usePathname: () => "/account", useSearchParams: () => new URLSearchParams(),
         },
         "@tanstack/react-query": { useQuery: () => ({ error: error(reads), refetch: async () => { retries++; } }) },
-        sonner: { toast: { error: (...args) => notifications.push(args) } },
+        "../../../lib/toast": { toast: { error: (...args) => notifications.push(args) } },
         "./account-data": { navItems: [], defaultEmailPreferences: {}, defaultPrivacyPreferences: {} },
         "./preview-account": {}, "./useAccountLoad": { useAccountLoad: () => ({ status: "ready", retry() {} }) },
         "./useProfileSave": { useProfileSave: () => ({}) },

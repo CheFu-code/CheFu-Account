@@ -2,7 +2,7 @@ import {
     startRegistration
 } from "@simplewebauthn/browser";
 import { useCallback, useEffect, useState } from "react";
-import { toast } from "sonner";
+import { toast } from "../../../../lib/toast";
 import { apiUrl } from "../../../../lib/chefu-account";
 import { credentialActionError, recentSignInAction } from "../../../../lib/recent-sign-in";
 import { readAccountData } from "../../../../lib/account-data-api";

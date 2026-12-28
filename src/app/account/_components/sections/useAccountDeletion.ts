@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { toast } from "sonner";
+import { toast } from "../../../../lib/toast";
 import { apiUrl, type ChefuAppId } from "../../../../lib/chefu-account";
 import { authMutationFetch } from "../../../../lib/auth-reads";
 

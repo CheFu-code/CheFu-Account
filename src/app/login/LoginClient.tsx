@@ -10,7 +10,7 @@ import {
     type KeyboardEvent,
     useEffect,
 } from "react";
-import { toast } from "sonner";
+import { toast } from "../../lib/toast";
 import {
     chefuAppLabel,
     completePasswordMfaSession,

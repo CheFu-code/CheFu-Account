@@ -8,7 +8,7 @@ import { authMutationFetch } from "../../../../lib/auth-reads";
 import { recentSignInAction } from "../../../../lib/recent-sign-in";
 export type { TrustedDevice } from "./useSecurityReads";
 import { useMemo, useState, type FormEvent } from "react";
-import { toast } from "sonner";
+import { toast } from "../../../../lib/toast";
 import type { AccountResponse } from "../account-types";
 import { apiUrl, type ChefuAppId } from "../../../../lib/chefu-account";
 import {

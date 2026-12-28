@@ -1,23 +1,22 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties } from "react";
-import { Toaster } from "../../components/ui/sonner";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { toastStore } from "../../lib/toast";
+import { ToastCard } from "./toast/ToastCard";
+import styles from "./toast/toast.module.css";
 
 export function ToasterProvider() {
-    const [theme, setTheme] = useState<"light" | "dark" | "system">("system");
+    const messages = useSyncExternalStore(toastStore.subscribe, toastStore.getSnapshot, toastStore.getServerSnapshot);
+    const [hidden, setHidden] = useState(false);
     useEffect(() => {
-        const updateTheme = () => {
-            const value = document.documentElement.getAttribute("data-theme");
-            setTheme(value === "dark" || value === "light" ? value : "system");
-        };
-        updateTheme();
-        const observer = new MutationObserver(updateTheme);
-        observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-        return () => observer.disconnect();
+        const updateVisibility = () => setHidden(document.hidden);
+        updateVisibility();
+        document.addEventListener("visibilitychange", updateVisibility);
+        return () => document.removeEventListener("visibilitychange", updateVisibility);
     }, []);
-    return <Toaster theme={theme} richColors position="top-right" style={{
-        "--normal-bg": "var(--surface)",
-        "--normal-text": "var(--fg)",
-        "--normal-border": "var(--border)",
-    } as CSSProperties} toastOptions={{ style: { border: 0 } }} />;
+    return (
+        <section className={styles.viewport} aria-label="Notifications">
+            {messages.map(item => <ToastCard key={item.id} item={item} hidden={hidden} />)}
+        </section>
+    );
 }

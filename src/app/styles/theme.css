@@ -12,7 +12,6 @@
     --accent-bright: var(--accent);
     --accent-ink: #ffffff;
     --accent-fg: #ffffff;
-    --toggle-on: #1a3050;
     --bg: #ffffff;
     --surface: #f9fafb;
     --surface-alt: #f3f4f6;
@@ -43,7 +42,6 @@
     --accent: #4a7fc1;
     --accent-hover: #3a6ca8;
     --accent-fg: #ffffff;
-    --toggle-on: #4a7fc1;
     --success: #4ade80;
     --success-bg: #052e16;
     --danger: #fca5a5;
@@ -70,7 +68,7 @@ body {
     background: var(--bg);
     color: var(--fg);
     font-family:
-        var(--font-geist-sans, Inter),
+        Inter,
         ui-sans-serif,
         system-ui,
         -apple-system,

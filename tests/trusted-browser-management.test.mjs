@@ -45,7 +45,7 @@ test('revocation sends the fresh reauthentication proof and refreshes only after
         let refreshes = 0;
         const { useTrustedDeviceRevocation: createRevocationFixture } = load(`${section}useTrustedDeviceRevocation.ts`, {
             react: { useState: () => [false, value => progress.push(value)] },
-            sonner: { toast: { success: message => notices.push(message) } },
+            "../../../../lib/toast": { toast: { success: message => notices.push(message) } },
             '../../../../lib/chefu-account': { apiUrl: path => path },
             '../../../../lib/auth-reads': { authMutationFetch: async (url, options) => {
                 requests.push({ url, ...options, body: JSON.parse(options.body) });
