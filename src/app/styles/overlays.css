@@ -1,0 +1,9 @@
+/* Apply blur to the backdrop only, so popup cards and controls stay sharp.
+   Existing translucent backgrounds provide a fallback without filter support. */
+.account-modal-backdrop,
+.account-auth-dialog-overlay,
+.account-confirmation-backdrop,
+.account-modal::backdrop {
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+}

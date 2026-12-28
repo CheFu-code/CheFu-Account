@@ -142,7 +142,7 @@ function ControllerFixture(error) {
         "@tanstack/react-query": { useQuery: () => ({ error: error(reads), refetch: async () => { retries++; } }) },
         sonner: { toast: { error: (...args) => notifications.push(args) } },
         "./account-data": { navItems: [], defaultEmailPreferences: {}, defaultPrivacyPreferences: {} },
-        "./preview-account": {}, "./useAccountLoad": { useAccountLoad: () => false },
+        "./preview-account": {}, "./useAccountLoad": { useAccountLoad: () => ({ status: "ready", retry() {} }) },
         "./useProfileSave": { useProfileSave: () => ({}) },
         "../../../lib/account-data-api": {},
         "../../../lib/account-page-cache": { subscribePageInvalidation: () => () => {} },

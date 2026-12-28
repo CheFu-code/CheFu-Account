@@ -387,7 +387,7 @@ export function LoginClient() {
             />
             {trustDeviceVerificationOpen ? (
                 <div
-                    className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 px-4 py-6 backdrop-blur-sm"
+                    className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 px-4 py-6 account-modal-backdrop"
                     role="dialog"
                     aria-modal="true"
                     aria-labelledby="trusted-device-title"

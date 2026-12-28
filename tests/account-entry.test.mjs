@@ -15,6 +15,7 @@ function load(file, dependencies, globals = {}) {
         if (name === './AuthLogo' || name === '../_components/AuthLogo') return { AuthLogo: () => null };
         if (name === './registration-acquisition') return { clearAcquisitionSource() {} };
         if (name === './registration-metadata') return {};
+        if (name === 'sonner' && !(name in dependencies)) return { toast: { success() {}, error() {} } };
         assert.ok(name in dependencies, name); return dependencies[name];
     }, ...globals });
     return loaded.exports;
@@ -38,7 +39,8 @@ function hooks() {
             }
         },
     };
-    return { react, render(callback) { cursor = 0; const result = callback(); while (effects.length) effects.shift()(); return result; } };
+    return { react, render(callback) { cursor = 0; const result = callback(); while (effects.length) effects.shift()(); return result; },
+        unmount() { for (const cell of cells) cell?.cleanup?.(); } };
 }
 function elements(node) {
     if (!node || typeof node !== "object") return [];
@@ -84,7 +86,8 @@ for (const failure of [false, true]) test(`an ${failure ? "unavailable" : "empty
         react: harness.react, "react/jsx-runtime": jsxRuntime, "next/link": { default: () => null },
         "../../lib/chefu-account": { listChefuAccountSessions: async () => { if (failure) throw new Error("Offline"); return []; } },
         "../../lib/saved-accounts": {}, "./AccountChooserSkeleton": { AccountChooserSkeleton: () => null },
-        "../_components/SavedAccountRemoveButton": { SavedAccountAvatar: () => null, SavedAccountRemoveButton: () => null },
+        "../_components/SavedAccountAvatar": { SavedAccountAvatar: () => null },
+        "../_components/SavedAccountRemoveButton": { SavedAccountRemoveButton: () => null },
     }, { Error });
     const onAvailability = value => results.push(value);
     harness.render(() => AccountChooser({ ...formProps, onAvailability, onSelected: () => assert.fail("Must not redirect") }));
@@ -96,7 +99,8 @@ test("the chooser and sign-in form both expose Create account with the complete 
         react: harness.react, "react/jsx-runtime": jsxRuntime, "next/link": { default: Link },
         "../../lib/chefu-account": { listChefuAccountSessions: async () => [] }, "../../lib/saved-accounts": {},
         "./AccountChooserSkeleton": { AccountChooserSkeleton: () => null },
-        "../_components/SavedAccountRemoveButton": { SavedAccountAvatar: () => null, SavedAccountRemoveButton: () => null },
+        "../_components/SavedAccountAvatar": { SavedAccountAvatar: () => null },
+        "../_components/SavedAccountRemoveButton": { SavedAccountRemoveButton: () => null },
     });
     const chooser = harness.render(() => AccountChooser({ ...formProps, registerHref }));
     const { AccountAuthScreen } = load("app/_components/AccountAuthScreen.tsx", {
@@ -128,31 +132,35 @@ test("account checks share only concurrent reads and time out rather than trappi
     await assert.rejects(next, /Timed out/);
 });
 
-async function chooserActions({ slot = 1, switching = async () => ({}), selected = async () => {}, removing = async () => {} } = {}) {
+async function chooserActions({ slot = 1, single = false, switching = async () => ({}), selected = async () => {}, removing = async () => {} } = {}) {
     const harness = hooks(), Link = () => null, RemoveButton = () => null;
     const accounts = [
         { slot, email: "selected@example.test", fullName: "Selected account", active: slot === null },
         { slot: 2, email: "other@example.test", fullName: "Other account", active: false },
-    ];
-    const calls = { switches: 0, selections: 0, removals: 0, adds: 0 };
+    ].slice(0, single ? 1 : 2);
+    const notifications = [], availability = [];
+    const calls = { reads: 0, switches: 0, selections: 0, removals: 0, adds: 0 };
     const { AccountChooser } = load("app/login/AccountChooser.tsx", {
         react: harness.react, "react/jsx-runtime": jsxRuntime, "next/link": { default: Link },
         "../../lib/chefu-account": {
-            chefuAppLabel: () => "ShopYethu", listChefuAccountSessions: async () => accounts,
+            chefuAppLabel: () => "ShopYethu", listChefuAccountSessions: async () => { calls.reads++; return accounts; },
             switchChefuAccount: async value => { calls.switches++; return switching(value); },
         },
-        "../../lib/saved-accounts": { removeSavedAccount: async value => { calls.removals++; return removing(value); } },
+        "../../lib/saved-accounts": { removeSavedAccount: async (...args) => { calls.removals++; return removing(...args); } },
+        sonner: { toast: { success: (...args) => notifications.push({ type: "success", args }),
+            error: (...args) => notifications.push({ type: "error", args }) } },
         "./AccountChooserSkeleton": { AccountChooserSkeleton: () => null },
-        "../_components/SavedAccountRemoveButton": { SavedAccountAvatar: () => null, SavedAccountRemoveButton: RemoveButton },
+        "../_components/SavedAccountAvatar": { SavedAccountAvatar: () => null },
+        "../_components/SavedAccountRemoveButton": { SavedAccountRemoveButton: RemoveButton },
     }, { Error });
-    const props = { ...formProps, registerHref, onAddAccount: () => { calls.adds++; },
+    const props = { ...formProps, registerHref, onAvailability: value => availability.push(value), onAddAccount: () => { calls.adds++; },
         onSelected: async (...args) => { calls.selections++; return selected(...args); } };
-    const render = () => harness.render(() => AccountChooser(props));
+    const render = extra => harness.render(() => AccountChooser({ ...props, ...extra }));
     render(); await new Promise(setImmediate);
     const accountButton = (email = accounts[0].email) => elements(render()).find(node => node.type === "button" &&
         elements(node).some(child => child.type === "span" && child.props.children === email));
     const text = () => elements(render()).filter(node => node.type === "p").map(node => node.props.children).filter(value => typeof value === "string").join(" ");
-    return { accounts, calls, render, accountButton, text, Link, RemoveButton };
+    return { accounts, calls, notifications, availability, render, accountButton, text, Link, RemoveButton, unmount: harness.unmount };
 }
 
 test("selecting a saved account shows a spinner and continuing state until navigation, with duplicate taps locked", async () => {
@@ -200,14 +208,84 @@ test("switch and continuation failures clear progress, show the error and allow 
     }
 });
 
-test("removing an account uses its own loading message, never announces sign-in and unlocks after completion", async () => {
+test("confirmed removal hides its row immediately, guards cookie changes and succeeds without a follow-up read", async () => {
     let finish;
     const state = await chooserActions({ removing: () => new Promise(resolve => { finish = resolve; }) });
     const remove = elements(state.render()).find(node => node.type === state.RemoveButton);
     remove.props.onRemove(state.accounts[0]);
     assert.match(state.text(), /Removing saved account/); assert.doesNotMatch(state.text(), /Signing you in|Continuing to/);
-    assert.equal(state.accountButton().props.disabled, true);
+    assert.equal(state.accountButton(), undefined, "the removed row disappears before the server responds");
+    assert.equal(state.accountButton(state.accounts[1].email).props.disabled, true);
+    remove.props.onRemove(state.accounts[0]);
+    assert.equal(state.calls.removals, 1, "duplicate confirmation cannot send a second mutation");
+    assert.equal(state.notifications.length, 0, "success is announced only after confirmation from the server");
     finish(); await new Promise(setImmediate);
     assert.equal(state.accountButton(state.accounts[1].email).props.disabled, false);
     assert.equal(state.calls.switches, 0); assert.equal(state.calls.removals, 1);
+    assert.equal(state.calls.reads, 1);
+    assert.equal(state.notifications[0].type, "success");
+});
+
+test("failed removal restores the exact row order, shows a toast and permits an explicit retry", async () => {
+    let fail;
+    const state = await chooserActions({ removing: (slot, email) => {
+        assert.equal(slot, 1); assert.equal(email, "selected@example.test");
+        return new Promise((_resolve, reject) => { fail = reject; });
+    } });
+    const remove = () => elements(state.render()).find(node => node.type === state.RemoveButton);
+    remove().props.onRemove(state.accounts[0]);
+    assert.equal(state.accountButton(), undefined);
+    fail(new Error("Network unavailable")); await new Promise(setImmediate);
+    const rows = elements(state.render()).filter(node => node.type === state.RemoveButton);
+    assert.deepEqual(rows.map(node => node.props.account.email), state.accounts.map(account => account.email));
+    assert.equal(state.accountButton().props.disabled, false);
+    assert.equal(state.notifications.length, 1);
+    assert.equal(state.notifications[0].type, "error");
+    assert.equal(state.notifications[0].args[1].description, "Network unavailable");
+    assert.equal(elements(state.render()).some(node => node.props.role === "alert"), false, "removal errors use the toast");
+    assert.equal(state.calls.reads, 1); assert.equal(state.calls.removals, 1);
+    remove().props.onRemove(state.accounts[0]);
+    assert.equal(state.calls.removals, 2);
+    fail(new Error("Still offline")); await new Promise(setImmediate);
+});
+
+test("last-account removal delays switching forms until success so failure can restore the chooser", async () => {
+    let finish, fail;
+    const state = await chooserActions({ single: true, removing: () => new Promise((resolve, reject) => {
+        finish = resolve; fail = reject;
+    }) });
+    const remove = () => elements(state.render()).find(node => node.type === state.RemoveButton);
+    remove().props.onRemove(state.accounts[0]);
+    assert.equal(state.accountButton(), undefined);
+    assert.deepEqual(state.availability, [true]);
+    fail(new Error("Please retry")); await new Promise(setImmediate);
+    assert.ok(state.accountButton()); assert.deepEqual(state.availability, [true]);
+    remove().props.onRemove(state.accounts[0]);
+    finish(); await new Promise(setImmediate);
+    assert.deepEqual(state.availability, [true, false]);
+    assert.equal(state.calls.reads, 1);
+});
+
+test("late removal failures cannot restore accounts or report errors after leaving the chooser", async () => {
+    let fail;
+    const state = await chooserActions({ removing: () => new Promise((_resolve, reject) => { fail = reject; }) });
+    elements(state.render()).find(node => node.type === state.RemoveButton).props.onRemove(state.accounts[0]);
+    state.unmount();
+    fail(new Error("Late failure")); await new Promise(setImmediate);
+    assert.equal(state.notifications.length, 0);
+    assert.equal(state.calls.reads, 1);
+});
+
+test("a previous app's late failure cannot unlock or overwrite a new account selection", async () => {
+    let fail;
+    const state = await chooserActions({ removing: () => new Promise((_resolve, reject) => { fail = reject; }),
+        switching: () => new Promise(() => {}) });
+    elements(state.render()).find(node => node.type === state.RemoveButton).props.onRemove(state.accounts[0]);
+    state.render({ appId: "cloudence" }); await new Promise(setImmediate);
+    const view = state.render({ appId: "cloudence" });
+    elements(view).find(node => node.type === "button" && node.props["aria-busy"] === false).props.onClick();
+    fail(new Error("Old app failure")); await new Promise(setImmediate);
+    const current = state.render({ appId: "cloudence" });
+    assert.ok(elements(current).filter(node => node.type === "button").every(node => node.props.disabled));
+    assert.equal(state.notifications.length, 0);
 });

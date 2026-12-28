@@ -96,15 +96,15 @@ test('account hook remounts share one read; an unmounted effect cannot hydrate o
     let effect;
     const hydrated = [];
     const hook = load('app/account/_components/useAccountLoad.ts', {
-        react: { useEffect: fn => { effect = fn; }, useRef: value => ({ current: value }), useState: () => [true, () => {}] },
+        react: { useEffect: fn => { effect = fn; }, useRef: value => ({ current: value }), useState: value => [value, () => {}] },
         'next/navigation': { useRouter: () => ({ replace: () => assert.fail('unexpected redirect') }) },
-        sonner: { toast: { error: () => assert.fail('unexpected toast') } },
+        '../../../lib/account-page-cache': { subscribePageInvalidation: () => () => {} },
         '../../../lib/account-read': accountRead, '../../../lib/auth-reads': reads,
     });
-    hook.useAccountLoad('root', data => hydrated.push(data), () => '/account');
+    hook.useAccountLoad('root', data => hydrated.push(data), () => '/account', () => {});
     const cleanup = effect();
     cleanup();
-    hook.useAccountLoad('root', data => hydrated.push(data), () => '/account');
+    hook.useAccountLoad('root', data => hydrated.push(data), () => '/account', () => {});
     effect();
     await new Promise(setImmediate);
     assert.equal(requests, 1);

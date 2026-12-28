@@ -113,7 +113,7 @@ export function EmailVerificationDialog({
     }
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/45 px-4 py-6 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/45 px-4 py-6 account-modal-backdrop">
             <div className="w-full max-w-md rounded-xl bg-white p-5 text-stone-900 shadow-2xl shadow-stone-900/20 sm:p-9">
                 <div className="flex items-start justify-between gap-4">
                     <div className="flex items-start gap-3">

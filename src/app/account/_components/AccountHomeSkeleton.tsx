@@ -1,4 +1,4 @@
-export function AccountHomeSkeleton() {
+export function AccountHomeSkeleton({ onRetry }: { onRetry?: () => void } = {}) {
     return (
         <section className="account-skeleton-shell" aria-label="Loading account overview">
             <header className="account-skeleton-mobile-header">
@@ -38,6 +38,15 @@ export function AccountHomeSkeleton() {
             </aside>
 
             <main className="account-skeleton-main">
+                {onRetry ? (
+                    <div className="mb-6 flex flex-wrap items-center gap-3 text-sm text-[var(--fg-muted)]" role="status">
+                        <p>Updating your session…</p>
+                        <button type="button" onClick={onRetry}
+                            className="min-h-11 rounded-lg bg-[var(--surface)] px-4 font-semibold text-[var(--fg)] hover:bg-[var(--surface-alt)]">
+                            Reload account
+                        </button>
+                    </div>
+                ) : null}
                 <div className="account-skeleton-page">
                     <div className="account-skeleton-heading">
                         <span className="account-skeleton-line account-skeleton-title" />

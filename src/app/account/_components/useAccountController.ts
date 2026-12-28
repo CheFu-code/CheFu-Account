@@ -13,7 +13,6 @@ import { mockAccount } from "./preview-account";
 import { useAccountLoad } from "./useAccountLoad";
 import { useProfileSave } from "./useProfileSave";
 import { readAccountSessions } from "../../../lib/account-data-api";
-import { subscribePageInvalidation } from "../../../lib/account-page-cache";
 import { authMutationFetch, SupersededAuthReadError } from "../../../lib/auth-reads";
 import type {
     AccountResponse,
@@ -62,7 +61,8 @@ export function useAccountController() {
     const [isSigningOut, setIsSigningOut] = useState(false);
     const [isSwitchingAccount, setIsSwitchingAccount] = useState(false);
 
-    const isLoading = useAccountLoad(appId, hydrateAccount, getCurrentAccountPath, isDevPreview ? mockAccount : undefined);
+    const accountLoad = useAccountLoad(appId, hydrateAccount, getCurrentAccountPath,
+        () => setAccount(null), isDevPreview ? mockAccount : undefined);
     const { isSaving, saveProfile, savePersonalInfo } = useProfileSave({
         account, appId, activeSection, privacy, onSaved: hydrateAccount, isDevPreview,
     });
@@ -72,9 +72,6 @@ export function useAccountController() {
         queryFn: () => readAccountSessions(appId),
         enabled: Boolean(account) && !isDevPreview,
     });
-    useEffect(() => subscribePageInvalidation(identityChanged => {
-        if (identityChanged && !isDevPreview) setAccount(null);
-    }), []);
 
     useEffect(() => {
         if (!account || isDevPreview) return;
@@ -303,7 +300,8 @@ export function useAccountController() {
         handleConnectedAppRevoked,
         handleSignOut,
         initials,
-        isLoading,
+        loadStatus: accountLoad.status,
+        retryAccount: accountLoad.retry,
         isSaving,
         isSendingReset,
         isSigningOut,

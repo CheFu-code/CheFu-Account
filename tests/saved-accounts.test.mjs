@@ -27,6 +27,7 @@ function load(file, dependencies, globals = {}) {
             if (name === './AuthLogo' || name === '../_components/AuthLogo') return { AuthLogo: () => null };
             if (name === './registration-acquisition') return { clearAcquisitionSource() {} };
             if (name === './registration-metadata') return {};
+            if (name === 'sonner') return { toast: { success() {}, error() {} } };
             assert.ok(name in dependencies, name);
             return dependencies[name];
         },
@@ -94,7 +95,8 @@ test("expired saved account switching keeps the picker usable and permits retry"
         },
         "../../lib/saved-accounts": {},
         "./AccountChooserSkeleton": { AccountChooserSkeleton: () => null },
-        "../_components/SavedAccountRemoveButton": { SavedAccountAvatar: () => null, SavedAccountRemoveButton: () => null },
+        "../_components/SavedAccountAvatar": { SavedAccountAvatar: () => null },
+        "../_components/SavedAccountRemoveButton": { SavedAccountRemoveButton: () => null },
     }, { Error });
     const render = () => { cursor = 0; return AccountChooser({ appId: "liftwise", onAddAccount() {}, onSelected: () => { selected++; } }); };
     const button = tree => elements(tree).find(node => node.type === "button");
@@ -193,9 +195,11 @@ test("current account sign-out uses the non-global session endpoint", async () =
 test("saved-account removal waits for confirmation and cancellation leaves the account untouched", () => {
     let confirming = false;
     let removed = 0;
-    const { SavedAccountRemoveButton, SavedAccountRemovalDialog } = load("app/_components/SavedAccountRemoveButton.tsx", {
+    const SavedAccountRemovalDialog = () => null;
+    const { SavedAccountRemoveButton } = load("app/_components/SavedAccountRemoveButton.tsx", {
         react: { useState: () => [confirming, value => { confirming = value; }] },
         "react/jsx-runtime": jsxRuntime,
+        "./SavedAccountRemovalDialog": { SavedAccountRemovalDialog },
     });
     const account = { slot: 0, email: "alice@example.test", active: false };
     const render = disabled => SavedAccountRemoveButton({ account, disabled, onRemove: selected => {
@@ -222,7 +226,7 @@ test("removal modal opens as a native modal and supports Escape and backdrop can
     let opened = 0;
     let closed = 0;
     let cancelled = 0;
-    const { SavedAccountRemovalDialog } = load("app/_components/SavedAccountRemoveButton.tsx", {
+    const { SavedAccountRemovalDialog } = load("app/_components/SavedAccountRemovalDialog.tsx", {
         react: {
             useRef: () => ({ current: { showModal: () => { opened++; }, close: () => { closed++; } } }),
             useId: (() => { let id = 0; return () => `dialog-${id++}`; })(),
@@ -251,13 +255,12 @@ test("removal modal opens as a native modal and supports Escape and backdrop can
 });
 
 test("remove action is available only for saved accounts and includes an accessible browser-specific label", () => {
-    const { SavedAccountRemoveButton, SavedAccountAvatar } = load(
-        "app/_components/SavedAccountRemoveButton.tsx",
-        {
-            react: React,
-            "react/jsx-runtime": jsxRuntime,
-        },
-    );
+    const dependencies = { react: React, "react/jsx-runtime": jsxRuntime };
+    const dialog = load("app/_components/SavedAccountRemovalDialog.tsx", dependencies);
+    const { SavedAccountRemoveButton } = load("app/_components/SavedAccountRemoveButton.tsx", {
+        ...dependencies, "./SavedAccountRemovalDialog": dialog,
+    });
+    const { SavedAccountAvatar } = load("app/_components/SavedAccountAvatar.tsx", dependencies);
     const account = {
         slot: 0,
         email: "alice@example.test",

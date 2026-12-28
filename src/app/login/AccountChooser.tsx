@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { toast } from "sonner";
 import {
     chefuAppLabel,
     listChefuAccountSessions,
@@ -13,10 +14,8 @@ import {
 import { removeSavedAccount } from "../../lib/saved-accounts";
 import { AccountChooserSkeleton } from "./AccountChooserSkeleton";
 import { AuthLogo } from "../_components/AuthLogo";
-import {
-    SavedAccountAvatar,
-    SavedAccountRemoveButton,
-} from "../_components/SavedAccountRemoveButton";
+import { SavedAccountAvatar } from "../_components/SavedAccountAvatar";
+import { SavedAccountRemoveButton } from "../_components/SavedAccountRemoveButton";
 
 type PendingAccountAction = {
     kind: "select" | "remove";
@@ -43,14 +42,19 @@ export function AccountChooser({
     const [isLoading, setIsLoading] = useState(true);
     const [pendingAction, setPendingAction] = useState<PendingAccountAction | null>(null);
     const [error, setError] = useState<string | null>(null);
-    const [notice, setNotice] = useState<string | null>(null);
     const actionLock = useRef(false);
     const mounted = useRef(true);
+    const context = useRef(0);
     const isSwitching = pendingAction !== null;
     const destination = appName || chefuAppLabel(appId);
 
     useEffect(() => {
         mounted.current = true;
+        const revision = ++context.current;
+        actionLock.current = false;
+        setPendingAction(null);
+        setIsLoading(true);
+        setError(null);
         let active = true;
         void listChefuAccountSessions(appId)
             .then((result) => {
@@ -75,22 +79,23 @@ export function AccountChooser({
         return () => {
             active = false;
             mounted.current = false;
+            context.current = revision + 1;
         };
     }, [appId, onAvailability]);
 
     async function selectAccount(account: AccountSession) {
         if (actionLock.current) return;
         actionLock.current = true;
+        const startedAt = context.current;
         setPendingAction({ kind: "select", account, phase: "signing-in" });
         setError(null);
-        setNotice(null);
         try {
             const result = account.slot !== null ? await switchChefuAccount(account.slot, account.email) : undefined;
-            if (!mounted.current) return;
+            if (!mounted.current || startedAt !== context.current) return;
             setPendingAction({ kind: "select", account, phase: "continuing" });
             await onSelected(account, result);
         } catch (cause) {
-            if (!mounted.current) return;
+            if (!mounted.current || startedAt !== context.current) return;
             setError(
                 cause instanceof Error
                     ? cause.message
@@ -105,29 +110,32 @@ export function AccountChooser({
         if (actionLock.current || account.active || account.slot === null)
             return;
         actionLock.current = true;
+        const startedAt = context.current;
+        const previous = accounts;
+        const remaining = accounts.filter(item => item.slot !== account.slot || item.email !== account.email);
+        // Only the display list is optimistic. The server still validates the
+        // saved identity, and account switching waits for the cookie mutation.
+        setAccounts(remaining);
         setPendingAction({ kind: "remove", account });
         setError(null);
-        setNotice(null);
         try {
             await removeSavedAccount(account.slot, account.email);
-            if (!mounted.current) return;
-            setAccounts((current) =>
-                current.filter((item) => item.slot !== account.slot),
-            );
-            if (accounts.every(item => item.slot === account.slot)) onAvailability?.(false);
-            setNotice(
-                `${account.email} was removed from this browser. You can add it again anytime.`,
-            );
+            if (!mounted.current || startedAt !== context.current) return;
+            toast.success("Saved account removed.", { description: "You can add it again anytime." });
+            // Keep the last-account chooser mounted until success, so a failed
+            // removal can restore its row instead of stranding the sign-in form.
+            if (!remaining.length) onAvailability?.(false);
         } catch (cause) {
-            if (!mounted.current) return;
-            setError(
-                cause instanceof Error
-                    ? cause.message
-                    : "Unable to remove saved account.",
-            );
+            if (!mounted.current || startedAt !== context.current) return;
+            setAccounts(previous);
+            toast.error("We couldn't remove this account.", {
+                description: cause instanceof Error ? cause.message : "The account is back in the list. Please try again.",
+            });
         } finally {
-            actionLock.current = false;
-            if (mounted.current) setPendingAction(null);
+            if (mounted.current && startedAt === context.current) {
+                actionLock.current = false;
+                setPendingAction(null);
+            }
         }
     }
 
@@ -150,14 +158,6 @@ export function AccountChooser({
                         {error}
                     </p>
                 ) : null}
-                {notice && (
-                    <p
-                        role="status"
-                        className="account-auth-muted mt-4 text-sm"
-                    >
-                        {notice}
-                    </p>
-                )}
                 {pendingAction && (
                     <p role="status" aria-live="polite" className="account-auth-muted mt-4 text-sm">
                         {pendingAction.kind === "remove" ? "Removing saved account…"

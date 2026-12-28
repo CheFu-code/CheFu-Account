@@ -57,7 +57,7 @@ export function ReauthenticationDialog({
 
     return createPortal(
         <div
-            className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-black/70 px-4 py-6 backdrop-blur-sm"
+            className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-black/70 px-4 py-6 account-modal-backdrop"
             role="dialog"
             aria-modal="true"
             aria-labelledby="reauth-title"

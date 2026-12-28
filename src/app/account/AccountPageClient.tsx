@@ -1,38 +1,21 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
-import Link from "next/link";
 import { AccountFrame } from "./_components/AccountFrame";
 import { AccountHomePanel } from "./_components/AccountHomePanel";
 import { AccountSettingsForm } from "./_components/AccountSettingsForm";
 import { AccountHomeSkeleton } from "./_components/AccountHomeSkeleton";
+import { AccountLoadError } from "./_components/AccountLoadError";
 import { useAccountController } from "./_components/useAccountController";
 
 export function AccountPageClient() {
     const account = useAccountController();
 
-    if (account.isLoading) {
-        return <AccountHomeSkeleton />;
+    if (account.loadStatus === "error") {
+        return <AccountLoadError onRetry={account.retryAccount} />;
     }
 
-    if (!account.account) {
-        return (
-            <section className="account-public-state flex min-h-dvh items-center justify-center px-5">
-                <div className="max-w-md rounded bg-[var(--surface)] p-7 text-center text-[var(--fg)] shadow-sm">
-                    <h1 className="text-2xl font-semibold tracking-[-0.03em]">Account unavailable</h1>
-                    <p className="mt-2 text-sm leading-6 text-[var(--fg-muted)]">
-                        We could not load your account session.
-                    </p>
-                    <Link
-                        href="/login?returnTo=/account"
-                        className="mt-5 inline-flex items-center gap-2 rounded bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-[var(--accent-ink)] transition hover:bg-[var(--accent-hover)]"
-                    >
-                        Sign in
-                        <ArrowRight className="size-4" aria-hidden="true" />
-                    </Link>
-                </div>
-            </section>
-        );
+    if (account.loadStatus !== "ready" || !account.account) {
+        return <AccountHomeSkeleton onRetry={account.loadStatus === "interrupted" ? account.retryAccount : undefined} />;
     }
 
     return (
