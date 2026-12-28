@@ -13,7 +13,7 @@ import type { RuntimeAppPolicy } from '../lib/redirect-policy';
 import { Geist } from "next/font/google";
 import { cn } from "@/lib/utils";
 
-const geist = Geist({subsets:['latin'],variable:'--font-sans'});
+const geist = Geist({subsets:['latin'],variable:'--font-geist-sans'});
 
 const appUrl =
     process.env.NEXT_PUBLIC_ACCOUNT_APP_URL || "https://myaccount.chefu.co.za";

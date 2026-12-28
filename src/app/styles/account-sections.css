@@ -92,7 +92,7 @@
 .account-status-success { color: var(--success); background: var(--success-bg); }
 .account-toggle { position: relative; display: inline-block; width: 36px; height: 20px; border-radius: 10px; background: var(--border-strong); transition: background .15s; }
 .account-toggle span { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: white; transition: left .15s; }
-.account-toggle-on { background: var(--accent); }
+.account-toggle-on { background: var(--toggle-on); }
 .account-toggle-on span { left: 18px; }
 
 .account-profile-identity {

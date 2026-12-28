@@ -1,0 +1,36 @@
+/* Adapt shadcn to the Account palette. theme.css owns shared colors such as
+   --accent and --border; importing a component must not replace those colors. */
+:root {
+    --background: var(--bg);
+    --foreground: var(--fg);
+    --card: var(--surface);
+    --card-foreground: var(--fg);
+    --popover: var(--surface);
+    --popover-foreground: var(--fg);
+    --primary: var(--accent);
+    --primary-foreground: var(--accent-fg);
+    --secondary: var(--surface-alt);
+    --secondary-foreground: var(--fg-2);
+    --muted: var(--surface-alt);
+    --muted-foreground: var(--fg-muted);
+    /* shadcn's accent is a subtle hover surface, not the Account action color. */
+    --ui-accent: var(--surface-alt);
+    --accent-foreground: var(--fg);
+    --destructive: var(--danger);
+    --input: var(--border-strong);
+    --ring: var(--accent);
+    --radius: var(--r);
+    --sidebar: var(--surface);
+    --sidebar-foreground: var(--fg);
+    --sidebar-primary: var(--accent);
+    --sidebar-primary-foreground: var(--accent-fg);
+    --sidebar-accent: var(--surface-alt);
+    --sidebar-accent-foreground: var(--fg);
+    --sidebar-border: var(--border);
+    --sidebar-ring: var(--accent);
+    --chart-1: oklch(0.87 0 0);
+    --chart-2: oklch(0.556 0 0);
+    --chart-3: oklch(0.439 0 0);
+    --chart-4: oklch(0.371 0 0);
+    --chart-5: oklch(0.269 0 0);
+}
